@@ -1,0 +1,8 @@
+{
+  "/api": {
+    "target": "https://eminently-major-mastodon.ngrok-free.app",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}

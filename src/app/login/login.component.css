@@ -1,0 +1,223 @@
+/* Full viewport wrapper */
+.login-wrapper {
+    display: flex;
+    height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #e0e7ff 0%, #c3dafe 100%);
+}
+
+/* Left side with image + overlay */
+.left-side {
+    flex: 1;
+    position: relative;
+    background: url('https://edgeinformation.com/wp-content/uploads/2018/10/Blog-13-Edge-Information-1.jpg') no-repeat center/cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 14, 17, 0.6);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    color: #fff;
+    transition: background 0.3s ease;
+}
+
+.overlay h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.overlay p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.doctor-img {
+    width: 150px;
+    border-radius: 50%;
+    margin-top: 20px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease;
+}
+
+.doctor-img:hover {
+    transform: scale(1.05);
+}
+
+/* Right side floating card */
+.right-side {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.glass-card {
+    width: 350px;
+    padding: 30px 25px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* Input fields style */
+mat-form-field {
+    width: 100%;
+    color: #fff;
+    background: transparent;
+}
+
+.mat-form-field-outline {
+    display: none;
+}
+
+.mat-form-field-label {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1rem;
+    font-weight: 400;
+    top: 1.5em;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.mat-form-field.mat-focused .mat-form-field-label,
+.mat-form-field-label.mat-form-field-label-float {
+    color: #4a90e2;
+    font-size: 0.85rem;
+    transform: translateY(-1.4em);
+}
+
+input.mat-input-element {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 400;
+    padding: 8px 0;
+    caret-color: #4a90e2;
+    background: transparent;
+    border: none;
+}
+
+input.mat-input-element:focus {
+    outline: none;
+    border-bottom: 1px solid #4a90e2;
+}
+
+/* Error text */
+mat-error {
+    font-size: 0.8rem;
+    color: #e74c3c;
+    margin-top: 4px;
+}
+
+.error-text {
+    color: #e74c3c;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    text-align: left;
+}
+
+/* Enhanced Button styles */
+.login-btn {
+    position: relative;
+    background: linear-gradient(90deg, #28a745 0%, #34c759 100%);
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px 0;
+    border-radius: 25px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    overflow: hidden;
+}
+
+.login-btn:hover {
+    transform: scale(1.03);
+    background: linear-gradient(90deg, #34c759 0%, #28a745 100%);
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+}
+
+.login-btn:active {
+    transform: scale(0.98);
+    background: linear-gradient(90deg, #218838 0%, #2cb44f 100%);
+}
+
+.login-btn:disabled {
+    cursor: not-allowed;
+    background: #91ad97;
+    box-shadow: none;
+}
+
+.login-btn mat-spinner {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.login-btn span {
+    transition: opacity 0.3s ease;
+}
+
+.login-btn:disabled span {
+    opacity: 0.7;
+}
+
+/* Links */
+.links {
+    text-align: center;
+}
+
+.links .link {
+    display: block;
+    color: #28a745;
+    text-decoration: none;
+    margin: 8px 0;
+    font-size: 0.9rem;
+    transition: color 0.2s ease;
+    background-color: #e0e7ff;
+}
+
+.links .link:hover {
+    color: #218838;
+    text-decoration: underline;
+
+}
+
+/* Responsive mobile */
+@media (max-width: 768px) {
+    .login-wrapper {
+        flex-direction: column;
+    }
+
+    .left-side {
+        height: 50vh;
+    }
+
+    .right-side {
+        position: relative;
+        transform: none;
+        margin: -80px auto 0 auto;
+    }
+
+    .glass-card {
+        width: 90%;
+        max-width: 350px;
+    }
+}

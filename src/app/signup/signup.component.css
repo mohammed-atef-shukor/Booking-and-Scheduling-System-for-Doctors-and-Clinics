@@ -1,0 +1,207 @@
+/* Full viewport wrapper */
+.signup-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    background: url('https://edgeinformation.com/wp-content/uploads/2018/10/Blog-13-Edge-Information-1.jpg') no-repeat center/cover;
+    background-color: #e0f2fe;
+
+
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 14, 17, 0.6);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    color: #fff;
+    transition: background 0.3s ease;
+}
+
+/* Signup card */
+.signup-card {
+    width: 400px;
+    padding: 30px 25px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+
+.signup-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Heading */
+.signup-card h3 {
+    font-weight: 700;
+    font-size: 2rem;
+}
+
+/* Input fields */
+mat-form-field {
+    width: 100%;
+}
+
+.mat-form-field-outline {
+    display: none;
+}
+
+.mat-form-field-label {
+    color: #4b5563;
+    font-size: 1rem;
+    font-weight: 400;
+    top: 1.5em;
+    transition: color 0.2s ease, transform 0.2s ease, font-size 0.2s ease;
+}
+
+.mat-form-field.mat-focused .mat-form-field-label,
+.mat-form-field-label.mat-form-field-label-float {
+
+    font-size: 0.85rem;
+    transform: translateY(-1.4em);
+}
+
+input.mat-input-element {
+    color: #1e293b;
+    font-size: 1rem;
+    font-weight: 400;
+    padding: 12px 0;
+
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #d1d5db;
+    transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+
+
+/* Password strength indicator */
+.password-strength {
+    font-size: 0.85rem;
+    text-align: right;
+    padding: 4px 8px;
+}
+
+button mat-spinner {
+    width: 20px;
+    height: 20px;
+    z-index: 20;
+}
+
+
+.password-strength.weak {
+    color: #dc2626;
+}
+
+.password-strength.medium {
+    color: #d97706;
+}
+
+.password-strength.strong {
+    color: #16a34a;
+}
+
+/* Error text */
+mat-error {
+    font-size: 0.85rem;
+    color: #dc2626;
+    margin-top: 6px;
+    font-weight: 500;
+}
+
+.error-text {
+    color: #dc2626;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* Sign Up Button */
+.signup-btn {
+    background: linear-gradient(90deg, #4fdbc4 0%, #6eba8b 100%);
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding: 14px 0;
+    border-radius: 10px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.signup-btn:hover {
+    transform: scale(1.03);
+}
+
+.signup-btn:active {
+    transform: scale(0.98);
+}
+
+.signup-btn:disabled {
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.signup-btn span {
+    transition: opacity 0.3s ease;
+}
+
+.signup-btn:disabled span {
+    opacity: 0.7;
+}
+
+.signup-btn mat-spinner {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+/* Login Button */
+.login-btn {
+    background: transparent;
+    border: 2px solid #86dba5;
+    color: #6fca91;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding: 12px 0;
+    border-radius: 10px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.login-btn:hover {
+
+    background: linear-gradient(90deg, #84cc9f 0%, #7bdb9e 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.4);
+}
+
+.login-btn:active {
+    background: linear-gradient(90deg, #84cc9f 0%, #7bdb9e 100%);
+    color: #fff;
+}
+
+.login-btn span {
+    transition: opacity 0.3s ease;
+}
+
+/* Responsive mobile */
+@media (max-width: 576px) {
+    .signup-card {
+        width: 90%;
+        padding: 24px;
+    }
+}

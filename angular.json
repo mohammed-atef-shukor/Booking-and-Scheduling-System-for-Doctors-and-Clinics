@@ -22,8 +22,13 @@
               }
             ],
             "styles": [
-              "src/styles.css"
-            ]
+  "node_modules/bootstrap/dist/css/bootstrap.min.css",
+  "src/styles.css"
+],
+"scripts": [
+  "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+]
+
           },
           "configurations": {
             "production": {
@@ -49,18 +54,22 @@
           },
           "defaultConfiguration": "production"
         },
-        "serve": {
-          "builder": "@angular/build:dev-server",
-          "configurations": {
-            "production": {
-              "buildTarget": "clinic:build:production"
-            },
-            "development": {
-              "buildTarget": "clinic:build:development"
-            }
-          },
-          "defaultConfiguration": "development"
-        },
+ "serve": {
+  "builder": "@angular/build:dev-server",
+  "configurations": {
+    "production": {
+      "buildTarget": "clinic:build:production"
+    },
+   "development": {
+  "buildTarget": "clinic:build:development",
+  "proxyConfig": "proxy.conf.json"
+}
+
+  },
+  "defaultConfiguration": "development"
+}
+
+,
         "extract-i18n": {
           "builder": "@angular/build:extract-i18n"
         },
@@ -81,5 +90,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }
