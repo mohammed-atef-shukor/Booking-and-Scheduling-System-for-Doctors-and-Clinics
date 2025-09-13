@@ -7,10 +7,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from '../../services/auth.service';
 import { Router, RouterModule } from '@angular/router';
-import { LoginService } from '../services/login.service';
-import { PasswordValidator } from '../validation/password.validator';
+import { LoginService } from '../../services/login.service';
+import { PasswordValidator } from '../../validation/password.validator';
 
 @Component({
   selector: 'app-login',

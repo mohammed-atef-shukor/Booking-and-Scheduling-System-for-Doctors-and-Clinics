@@ -8,9 +8,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
-import { SignupService } from '../services/signup.services';
-import { SignUpRequestDto } from '../models/SignUpRequestDto';
-import { PasswordValidator } from '../validation/password.validator';
+import { SignupService } from '../../services/signup.services';
+import { SignUpRequestDto } from '../../models/SignUpRequestDto';
+import { PasswordValidator } from '../../validation/password.validator';
 
 interface SignupFormModel {
   email: string;
