@@ -11,6 +11,7 @@ import { AuthService } from '../../services/auth.service';
 import { Router, RouterModule } from '@angular/router';
 import { LoginService } from '../../services/login.service';
 import { PasswordValidator } from '../../validation/password.validator';
+import { AppRoutes } from '../../config/app-routes.enum';
 
 @Component({
   selector: 'app-login',
@@ -67,7 +68,7 @@ export class LoginComponent implements OnInit {
         this.isLoading = false;
         if (token) {
           console.log('Login successful, token:', token);
-          this.router.navigate(['/appointments']); // redirect after login
+          this.router.navigate([AppRoutes.PROFILE]); // redirect after login
         } else {
           this.error = 'Login failed: No token returned';
         }

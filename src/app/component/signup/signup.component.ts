@@ -11,6 +11,7 @@ import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import { SignupService } from '../../services/signup.services';
 import { SignUpRequestDto } from '../../models/SignUpRequestDto';
 import { PasswordValidator } from '../../validation/password.validator';
+import { AppRoutes } from '../../config/app-routes.enum';
 
 interface SignupFormModel {
   email: string;
@@ -80,7 +81,7 @@ export class SignupComponent {
       next: () => {
         this.isLoading = false;
         console.log('Signup successful (204 No Content)');
-        this.router.navigate(['dashboard']); // redirect after success
+        this.router.navigate([AppRoutes.PROFILE]); // redirect after success
       },
       error: (err) => {
         this.isLoading = false;
@@ -91,6 +92,6 @@ export class SignupComponent {
   }
 
   navigateToLogin() {
-    this.router.navigate(['/login']);
+    this.router.navigate([AppRoutes.LOGIN]);
   }
 }
