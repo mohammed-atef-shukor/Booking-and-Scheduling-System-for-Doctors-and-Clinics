@@ -8,7 +8,7 @@ export class BaseService {
   protected readonly ENDPOINTS = {
     signUp: '/api/identity/registerClinicAdmin',
     logIn: '/api/identity/login',
-    AddClinicProfile: '/api/clinics',
+    AddClinicProfile: '/api/profile/clinic',
   };
 
   protected readonly baseUrl = environment.apiBaseUrl;

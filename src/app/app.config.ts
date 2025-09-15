@@ -1,11 +1,19 @@
-import { ApplicationConfig, importProvidersFrom } from '@angular/core';
+import { ApplicationConfig, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { routes } from './app.routes';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { AuthInterceptor } from './interceptors/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    provideHttpClient(withInterceptorsFromDi()),
-    provideRouter(routes),
+  providers: [provideHttpClient(withInterceptorsFromDi()), {
+    provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor,
+    multi: true // "There may be multiple interceptors (multi: true)"
+
+
+  },
+  provideZoneChangeDetection({ eventCoalescing: true }),
+  provideRouter(routes),
+  { provide: 'NG0913_DISABLE', useValue: true }// also apperar
+
   ]
 };

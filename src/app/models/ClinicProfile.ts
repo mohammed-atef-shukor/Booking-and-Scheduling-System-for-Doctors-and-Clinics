@@ -4,11 +4,11 @@ export interface ClinicProfile {
     location: {
         longitude: number;
         latitude: number;
-        streetNumber: number;
-        streetName: string;
+        streetNumber?: number;
+        streetName?: string;
         country: string;
         city: string;
-        postalCode: string;
-        addressText: string;
+        postalCode?: string;
+        addressText?: string;
     };
 }
