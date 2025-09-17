@@ -1,4 +1,4 @@
-export interface ClinicProfile {
+export interface ClinicProfileRequest {
     name: string;
     description: string;
     location: {

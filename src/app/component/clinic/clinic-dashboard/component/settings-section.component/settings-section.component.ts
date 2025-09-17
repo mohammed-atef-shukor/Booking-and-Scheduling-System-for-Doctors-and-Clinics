@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { ClinicProfileComponent } from "../../../clinic-profile/clinic-profile.component";
-import { ClinicProfileResponse } from '../../../../models/ClinicProfileResponseDto';
+import { ClinicProfileResponse } from '../../../models/ClinicProfileResponseDto';
 
 @Component({
   selector: 'app-settings-section',

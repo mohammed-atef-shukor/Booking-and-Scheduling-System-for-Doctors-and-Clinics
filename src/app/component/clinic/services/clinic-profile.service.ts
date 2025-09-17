@@ -2,9 +2,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, Observable } from 'rxjs';
-import { BaseService } from './base.service';
-import { ClinicProfile } from '../models/ClinicProfile';
+import { BaseService } from '../../services/base.service';
+import { ClinicProfileRequest } from '../models/ClinicProfile';
 import { ClinicProfileResponse } from '../models/ClinicProfileResponseDto';
+
 
 @Injectable({
     providedIn: 'root'
@@ -14,7 +15,7 @@ export class ClinicProfileService extends BaseService {
         super();
     }
 
-    createClinicProfile(profile: ClinicProfile, isUpdate: boolean): Observable<ClinicProfileResponse> {
+    createClinicProfile(profile: ClinicProfileRequest, isUpdate: boolean): Observable<ClinicProfileResponse> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
 
         const $request = isUpdate ? this.http.patch<ClinicProfileResponse>(this.ENDPOINTS.ClinicProfile, profile, { headers })

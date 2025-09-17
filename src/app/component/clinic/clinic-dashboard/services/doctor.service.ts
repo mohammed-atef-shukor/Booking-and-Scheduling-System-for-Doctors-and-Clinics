@@ -2,8 +2,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError, Observable, of } from 'rxjs';
-import { BaseService } from '../../../services/base.service';
 import { CategoryResponse } from '../../../models/categoryResponseDto';
+import { BaseService } from '../../../services/base.service';
 
 export interface DoctorProfile {
     Name: string;

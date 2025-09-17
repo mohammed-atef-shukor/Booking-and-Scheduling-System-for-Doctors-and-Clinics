@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { AppRoutes } from '../config/app-routes.enum';
+import { AppRoutes } from '../../config/app-routes.enum';
 import { AuthTokenDto } from '../models/AuthTokenDto';
 import { HttpClient } from '@angular/common/http';
 import { BaseService } from './base.service';

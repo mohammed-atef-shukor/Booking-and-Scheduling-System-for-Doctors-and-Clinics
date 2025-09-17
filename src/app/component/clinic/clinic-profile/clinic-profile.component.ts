@@ -1,8 +1,5 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { ClinicProfile } from '../../models/ClinicProfile';
-import { ClinicProfileService } from '../../services/clinic-profile.service';
-import { CommonModule } from '@angular/common';
 import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
@@ -10,9 +7,11 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MapDialogComponent } from './map-dialog.component/map-dialog.component';
 import { Router } from '@angular/router';
-import { AppRoutes } from '../../config/app-routes.enum';
-import { ClinicProfileResponse } from '../../models/ClinicProfileResponseDto';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ClinicProfileResponse } from '../models/ClinicProfileResponseDto';
+import { CommonModule } from '@angular/common';
+import { ClinicProfileRequest } from '../models/ClinicProfile';
+import { ClinicProfileService } from '../services/clinic-profile.service';
 
 @Component({
   selector: 'app-clinic-profile',
@@ -156,7 +155,7 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
       this.isLoading = false;
       return;
     }
-    const profile: ClinicProfile = this.clinicForm.value;
+    const profile: ClinicProfileRequest = this.clinicForm.value;
     if (this.profileImageFile) {
       this.clinicService.updateProfileImage(this.profileImageFile).subscribe({
         next: (res: { profileImagePath: string }) => {

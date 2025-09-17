@@ -7,12 +7,13 @@ import { AppointmentsSectionComponent } from './component/appointments-section.c
 import { DoctorsSectionComponent } from './component/doctors-section.component/doctors-section.component';
 import { SchedulesSectionComponent } from './component/schedules-section.component/schedules-section.component';
 import { SettingsSectionComponent } from './component/settings-section.component/settings-section.component';
-import { ClinicProfileService } from '../../services/clinic-profile.service';
-import { ClinicProfileResponse } from '../../models/ClinicProfileResponseDto';
+
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import { Route, Router } from '@angular/router';
-import { AppRoutes } from '../../config/app-routes.enum';
+import { AppRoutes } from '../../../config/app-routes.enum';
+import { ClinicProfileResponse } from '../models/ClinicProfileResponseDto';
+import { ClinicProfileService } from '../services/clinic-profile.service';
 
 
 @Component({

@@ -4,7 +4,7 @@ import { catchError, map } from 'rxjs/operators';
 import { LoginService } from "./login.service";
 
 import { Observable, of, switchMap, throwError } from 'rxjs';
-import { AppRoutes } from "../config/app-routes.enum";
+import { AppRoutes } from "../../config/app-routes.enum";
 import { BaseService } from "./base.service";
 import { SignUpRequestDto } from "../models/SignUpRequestDto";
 import { LogInRequestDto } from "../models/LogInRequestDto";
