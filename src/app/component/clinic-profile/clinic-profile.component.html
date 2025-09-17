@@ -1,7 +1,32 @@
 <div class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
-  <form [formGroup]="clinicForm"   class="clinic-form p-4 rounded shadow bg-white">
+  <form [formGroup]="clinicForm" class="clinic-form p-4 rounded shadow bg-white">
+    <h3 class="text-center mt-4 fw-bold text-primary">{{ title }}</h3>
 
-    <h3 class="text-center mb-4 fw-bold text-primary">{{title}}</h3>
+   <!-- Profile Image Upload -->
+    <h5 class="mt-4 mb-3 text-secondary fw-semibold text-center">clinic logo</h5>
+   <div class="text-center mb-5">
+  <input type="file" accept="image/*" hidden #fileInput (change)="onFileSelected($event)" />
+
+  <div class="position-relative d-inline-block">
+    <!-- Profile Image -->
+    <img
+      [src]="profileImagePreview || 'https://eminently-major-mastodon.ngrok-free.app/' + profile.profileImagePath"
+      alt="Profile Preview"
+      class="img-fluid rounded-circle shadow"
+      style="height: 200px; width: 200px; object-fit: cover;"
+    />
+
+    <!-- Camera Button -->
+    <button
+      class="btn btn-light rounded-circle shadow"
+      style="position: absolute; bottom: 0px; right: 50%; transform: translateX(50%); border: none;"
+      (click)="fileInput.click()"
+    >
+      <mat-icon>photo_camera</mat-icon>
+    </button>
+  </div>
+</div>
+
 
     <div class="row g-3">
       <!-- Clinic Name -->
@@ -24,6 +49,9 @@
       </div>
     </div>
 
+ 
+
+    <!-- Location -->
     <h5 class="mt-4 mb-3 text-secondary fw-semibold">Location Details</h5>
     <div formGroupName="location">
       <div class="col-12 mb-3">
@@ -33,14 +61,10 @@
       </div>
 
       <div class="row g-3">
-      
-        
-
-       
         <div class="col-md-6">
           <mat-form-field class="w-100">
             <mat-label>City</mat-label>
-            <input matInput formControlName="city"  readonly="true"/>
+            <input matInput formControlName="city" readonly="true" />
           </mat-form-field>
         </div>
 
@@ -50,31 +74,24 @@
             <input matInput formControlName="country" readonly="true" />
           </mat-form-field>
         </div>
-
-       
- 
       </div>
     </div>
 
+    <!-- Submit Button -->
     <div class="text-center mt-4">
-      <!-- <button mat-raised-button color="primary" type="submit" [disabled]="clinicForm.invalid"
-              class="btn-submit px-4 py-2">
-        Save
-      </button> -->
-
-
- <button mat-raised-button   class="mb-3 login-btn  rounded-pill"  
-           [disabled]="clinicForm.invalid" aria-label="save data"
+      <button
+        mat-raised-button
+        class="mb-3 login-btn rounded-pill"
+        [disabled]="clinicForm.invalid || isLoading"
+        aria-label="save data"
         (click)="submit()"
-          >
-          @if (isLoading) {
-            saveing ....
-          } @else {
+      >
+        @if (isLoading) {
+            Saving...
+        } @else {
           <span>Save</span>
-          }
-        </button>
-        <!-- Submit Button -->
-        
+        }
+      </button>
     </div>
   </form>
 </div>

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, output, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ClinicProfile } from '../../models/ClinicProfile';
 import { ClinicProfileService } from '../../services/clinic-profile.service';
@@ -7,12 +7,12 @@ import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
 import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatGridListModule } from "@angular/material/grid-list";
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MapDialogComponent } from './map-dialog.component/map-dialog.component';
 import { Router } from '@angular/router';
 import { AppRoutes } from '../../config/app-routes.enum';
 import { ClinicProfileResponse } from '../../models/ClinicProfileResponseDto';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-clinic-profile',
@@ -26,8 +26,8 @@ import { ClinicProfileResponse } from '../../models/ClinicProfileResponseDto';
     MatInputModule,
     MatButtonModule,
     MatFormFieldModule,
-    MatGridListModule,
-    MatDialogModule
+    MatDialogModule,
+    MatProgressSpinnerModule
   ],
 })
 export class ClinicProfileComponent implements OnInit, OnChanges {
@@ -39,6 +39,9 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
   @Input() profile!: ClinicProfileResponse;
   @Output() UpdatedProfile = new EventEmitter<ClinicProfileResponse>();
 
+  profileImageFile?: File;
+  profileImagePreview: string | ArrayBuffer | null = null;
+
   constructor(
     private fb: FormBuilder,
     private clinicService: ClinicProfileService,
@@ -47,7 +50,6 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
   ) { }
 
   ngOnInit(): void {
-    // initialize form with empty/default values
     this.clinicForm = this.fb.group({
       name: ['', Validators.required],
       description: ['', Validators.required],
@@ -63,7 +65,6 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
       })
     });
 
-    // if profile already provided on init
     if (this.profile) {
       this.fillForm(this.profile);
     }
@@ -91,6 +92,24 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
       }
     });
   }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files?.length) return;
+
+    this.profileImageFile = input.files[0];
+    const reader = new FileReader();
+    reader.onload = () => (this.profileImagePreview = reader.result);
+    reader.readAsDataURL(this.profileImageFile);
+  }
+  private updateProfileImage() {
+    if (this.profileImageFile)
+      this.clinicService.updateProfileImage(this.profileImageFile).subscribe({
+        next: res => console.log('Upload successful', res),
+        error: err => console.error('Upload error', err)
+      });
+  }
+
 
   openMapDialog() {
     const dialogRef = this.dialog.open(MapDialogComponent, {
@@ -142,23 +161,17 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
       return;
     }
     const profile: ClinicProfile = this.clinicForm.value;
-    console.log('Submitting profile:', profile);
-
+    this.updateProfileImage()
     this.clinicService.createClinicProfile(profile, this.isUpdate).subscribe({
       next: (res: ClinicProfileResponse) => {
-        console.log('✅ Clinic created', res);
         this.router.navigate([AppRoutes.DASHBOARD]);
-        if (this.isUpdate)
-          this.UpdatedProfile.emit(res);
+        if (this.isUpdate) this.UpdatedProfile.emit(res);
       },
       error: (err) => {
         console.error('❌ Error creating clinic', err);
         this.isLoading = false;
       },
-      complete: () => {
-        (this.isLoading = false)
-
-      },
+      complete: () => (this.isLoading = false),
     });
   }
 }

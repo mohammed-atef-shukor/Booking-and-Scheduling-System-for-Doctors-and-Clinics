@@ -9,6 +9,7 @@ export class BaseService {
     signUp: '/api/identity/registerClinicAdmin',
     logIn: '/api/identity/login',
     ClinicProfile: '/api/profile/clinic',
+    ClinicProfileImage: '/api/profile/clinic/profileimage',
     AddDoctor: '/api/identity/registerDoctor',
     category: '/api/categories',
     UserInfo: '/api/identity/manage/info',

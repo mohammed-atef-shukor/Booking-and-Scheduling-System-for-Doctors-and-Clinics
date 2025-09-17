@@ -32,6 +32,10 @@ export class ClinicProfileService extends BaseService {
         return this.http.get<ClinicProfileResponse>(this.ENDPOINTS.ClinicProfile)
     }
 
-
+    updateProfileImage(image: File): Observable<any> {
+        const formData = new FormData();
+        formData.append('image', image);
+        return this.http.patch(this.ENDPOINTS.ClinicProfileImage, formData);
+    }
 
 }
