@@ -11,6 +11,8 @@ import { ClinicProfileService } from '../../services/clinic-profile.service';
 import { ClinicProfileResponse } from '../../models/ClinicProfileResponseDto';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { Route, Router } from '@angular/router';
+import { AppRoutes } from '../../config/app-routes.enum';
 
 
 @Component({
@@ -36,7 +38,8 @@ export class ClinicDashboardComponent {
   clinicProfile!: ClinicProfileResponse;
   loading: boolean = true;
   constructor(
-    private clinicProfileService: ClinicProfileService
+    private clinicProfileService: ClinicProfileService,
+    private router: Router
   ) {
 
   }
@@ -48,7 +51,10 @@ export class ClinicDashboardComponent {
           if (profile)
             this.clinicProfile = profile
           this.loading = false
-        }
+        },
+        error: (err) => {
+          this.router.navigate([AppRoutes.PROFILE])
+        },
       }
     )
   }

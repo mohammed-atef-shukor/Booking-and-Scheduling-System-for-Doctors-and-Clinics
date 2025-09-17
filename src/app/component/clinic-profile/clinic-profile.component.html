@@ -3,6 +3,7 @@
     <h3 class="text-center mt-4 fw-bold text-primary">{{ title }}</h3>
 
    <!-- Profile Image Upload -->
+    @if(isUpdate){
     <h5 class="mt-4 mb-3 text-secondary fw-semibold text-center">clinic logo</h5>
    <div class="text-center mb-5">
   <input type="file" accept="image/*" hidden #fileInput (change)="onFileSelected($event)" />
@@ -25,8 +26,9 @@
       <mat-icon>photo_camera</mat-icon>
     </button>
   </div>
-</div>
 
+</div>
+    }
 
     <div class="row g-3">
       <!-- Clinic Name -->

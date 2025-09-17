@@ -103,11 +103,7 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
     reader.readAsDataURL(this.profileImageFile);
   }
   private updateProfileImage() {
-    if (this.profileImageFile)
-      this.clinicService.updateProfileImage(this.profileImageFile).subscribe({
-        next: res => console.log('Upload successful', res),
-        error: err => console.error('Upload error', err)
-      });
+
   }
 
 
@@ -161,10 +157,17 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
       return;
     }
     const profile: ClinicProfile = this.clinicForm.value;
-    this.updateProfileImage()
+    if (this.profileImageFile) {
+      this.clinicService.updateProfileImage(this.profileImageFile).subscribe({
+        next: (res: { profileImagePath: string }) => {
+          console.log('Upload successful', res)
+          this.profile.profileImagePath = res.profileImagePath;
+        },
+        error: err => console.error('Upload error', err)
+      });
+    }
     this.clinicService.createClinicProfile(profile, this.isUpdate).subscribe({
       next: (res: ClinicProfileResponse) => {
-        this.router.navigate([AppRoutes.DASHBOARD]);
         if (this.isUpdate) this.UpdatedProfile.emit(res);
       },
       error: (err) => {
