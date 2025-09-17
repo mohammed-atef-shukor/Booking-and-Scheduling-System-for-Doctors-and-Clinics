@@ -21,3 +21,92 @@
     transform: scale(1.05);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
+
+
+
+
+
+
+.mat-form-field-label {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1rem;
+    font-weight: 400;
+    top: 1.5em;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.mat-form-field.mat-focused .mat-form-field-label,
+.mat-form-field-label.mat-form-field-label-float {
+    color: #4a90e2;
+    font-size: 0.85rem;
+    transform: translateY(-1.4em);
+}
+
+input.mat-input-element {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 400;
+    padding: 8px 0;
+    caret-color: #4a90e2;
+    background: transparent;
+    border: none;
+}
+
+input.mat-input-element:focus {
+    outline: none;
+    border-bottom: 1px solid #4a90e2;
+}
+
+/* Error text */
+mat-error {
+    font-size: 0.8rem;
+    color: #e74c3c;
+    margin-top: 4px;
+}
+
+.error-text {
+    color: #e74c3c;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    text-align: left;
+}
+
+/* Enhanced Button styles */
+.login-btn {
+    width: 200px;
+    position: relative;
+    background: linear-gradient(90deg, #4a90e2 0%, #4a90e2 100%);
+    color: #fff !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px 0;
+    border-radius: 25px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    overflow: hidden;
+}
+
+.login-btn:hover {
+    transform: scale(1.03);
+    box-shadow: 0 4px 15px rgba(56, 171, 200, 0.4);
+}
+
+.login-btn:active {
+    transform: scale(0.98);
+}
+
+.login-btn:disabled {
+    cursor: not-allowed;
+    background: #93a4d3;
+    box-shadow: none;
+}
+
+
+
+.login-btn span {
+    transition: opacity 0.3s ease;
+}
+
+.login-btn:disabled span {
+    opacity: 0.7;
+}

@@ -4,6 +4,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, Observable } from 'rxjs';
 import { BaseService } from './base.service';
 import { ClinicProfile } from '../models/ClinicProfile';
+import { ClinicProfileResponse } from '../models/ClinicProfileResponseDto';
 
 @Injectable({
     providedIn: 'root'
@@ -13,15 +14,24 @@ export class ClinicProfileService extends BaseService {
         super();
     }
 
-    createClinicProfile(profile: ClinicProfile): Observable<void> {
-        console.log(profile)
+    createClinicProfile(profile: ClinicProfile, isUpdate: boolean): Observable<ClinicProfileResponse> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-        return this.http.post<void>(this.ENDPOINTS.AddClinicProfile, profile, { headers })
+
+        const $request = isUpdate ? this.http.patch<ClinicProfileResponse>(this.ENDPOINTS.ClinicProfile, profile, { headers })
+            : this.http.post<ClinicProfileResponse>(this.ENDPOINTS.ClinicProfile, profile, { headers })
+
+        return $request
             .pipe(
                 catchError(error => {
-                    console.error('Error creating clinic profile', error);
+                    console.error('Error saveing clinic profile', error);
                     throw error;
                 })
             );
     }
+    GetClinicProfile(): Observable<ClinicProfileResponse> {
+        return this.http.get<ClinicProfileResponse>(this.ENDPOINTS.ClinicProfile)
+    }
+
+
+
 }

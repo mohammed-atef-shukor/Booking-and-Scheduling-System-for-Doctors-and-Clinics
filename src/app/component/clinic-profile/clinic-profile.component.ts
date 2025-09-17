@@ -1,4 +1,4 @@
-import { AfterViewInit, Component } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, output, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ClinicProfile } from '../../models/ClinicProfile';
 import { ClinicProfileService } from '../../services/clinic-profile.service';
@@ -12,6 +12,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MapDialogComponent } from './map-dialog.component/map-dialog.component';
 import { Router } from '@angular/router';
 import { AppRoutes } from '../../config/app-routes.enum';
+import { ClinicProfileResponse } from '../../models/ClinicProfileResponseDto';
 
 @Component({
   selector: 'app-clinic-profile',
@@ -29,15 +30,24 @@ import { AppRoutes } from '../../config/app-routes.enum';
     MatDialogModule
   ],
 })
-export class ClinicProfileComponent {
-  clinicForm: FormGroup;
+export class ClinicProfileComponent implements OnInit, OnChanges {
+  clinicForm!: FormGroup;
+  isLoading: boolean = false;
+
+  @Input() title: string = 'Enter Data of Your Clinic';
+  @Input() isUpdate: boolean = false;
+  @Input() profile!: ClinicProfileResponse;
+  @Output() UpdatedProfile = new EventEmitter<ClinicProfileResponse>();
 
   constructor(
     private fb: FormBuilder,
     private clinicService: ClinicProfileService,
     private dialog: MatDialog,
     private router: Router
-  ) {
+  ) { }
+
+  ngOnInit(): void {
+    // initialize form with empty/default values
     this.clinicForm = this.fb.group({
       name: ['', Validators.required],
       description: ['', Validators.required],
@@ -51,6 +61,34 @@ export class ClinicProfileComponent {
         postalCode: [''],
         addressText: ['']
       })
+    });
+
+    // if profile already provided on init
+    if (this.profile) {
+      this.fillForm(this.profile);
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['profile'] && this.clinicForm) {
+      this.fillForm(changes['profile'].currentValue);
+    }
+  }
+
+  private fillForm(profile: ClinicProfileResponse): void {
+    this.clinicForm.patchValue({
+      name: profile.name || '',
+      description: profile.description || '',
+      location: {
+        longitude: profile.location?.longitude || null,
+        latitude: profile.location?.latitude || null,
+        streetNumber: profile.location?.streetNumber || 0,
+        streetName: profile.location?.streetName || '',
+        country: profile.location?.country || '',
+        city: profile.location?.city || '',
+        postalCode: profile.location?.postalCode || '',
+        addressText: profile.location?.addressText || ''
+      }
     });
   }
 
@@ -87,7 +125,7 @@ export class ClinicProfileComponent {
             city: address.city || address.town || address.village || '',
             country: address.country || '',
             postalCode: address.postcode || '',
-            addressText: displayName,
+            addressText: displayName || '',
             latitude: lat,
             longitude: lng
           }
@@ -97,20 +135,30 @@ export class ClinicProfileComponent {
   }
 
   submit() {
+    this.isLoading = true;
     if (this.clinicForm.invalid) {
       this.clinicForm.markAllAsTouched();
+      this.isLoading = false;
       return;
     }
     const profile: ClinicProfile = this.clinicForm.value;
-    console.log('Submitting profile:', profile); // 👈 log before sending
-    this.clinicService.createClinicProfile(profile).subscribe({
-      next: (res) => {
-        console.log('✅ Clinic created', res)
-        this.router.navigate([AppRoutes.DASHBOARD])
+    console.log('Submitting profile:', profile);
+
+    this.clinicService.createClinicProfile(profile, this.isUpdate).subscribe({
+      next: (res: ClinicProfileResponse) => {
+        console.log('✅ Clinic created', res);
+        this.router.navigate([AppRoutes.DASHBOARD]);
+        if (this.isUpdate)
+          this.UpdatedProfile.emit(res);
+      },
+      error: (err) => {
+        console.error('❌ Error creating clinic', err);
+        this.isLoading = false;
+      },
+      complete: () => {
+        (this.isLoading = false)
 
       },
-      error: (err) => console.error('❌ Error creating clinic', err)
     });
   }
-
 }

@@ -1,7 +1,7 @@
 <div class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
-  <form [formGroup]="clinicForm" (ngSubmit)="submit()" class="clinic-form p-4 rounded shadow bg-white">
+  <form [formGroup]="clinicForm"   class="clinic-form p-4 rounded shadow bg-white">
 
-    <h3 class="text-center mb-4 fw-bold text-primary">Enter Data of Your Clinic</h3>
+    <h3 class="text-center mb-4 fw-bold text-primary">{{title}}</h3>
 
     <div class="row g-3">
       <!-- Clinic Name -->
@@ -57,11 +57,24 @@
     </div>
 
     <div class="text-center mt-4">
-      <button mat-raised-button color="primary" type="submit" [disabled]="clinicForm.invalid"
+      <!-- <button mat-raised-button color="primary" type="submit" [disabled]="clinicForm.invalid"
               class="btn-submit px-4 py-2">
-        <mat-icon class="me-2">add_location_alt</mat-icon>
-        update
-      </button>
+        Save
+      </button> -->
+
+
+ <button mat-raised-button   class="mb-3 login-btn  rounded-pill"  
+           [disabled]="clinicForm.invalid" aria-label="save data"
+        (click)="submit()"
+          >
+          @if (isLoading) {
+            saveing ....
+          } @else {
+          <span>Save</span>
+          }
+        </button>
+        <!-- Submit Button -->
+        
     </div>
   </form>
 </div>

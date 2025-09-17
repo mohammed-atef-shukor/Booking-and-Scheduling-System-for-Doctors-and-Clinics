@@ -1,0 +1,82 @@
+ .dashboard-container {
+     height: 100vh;
+ }
+
+
+ mat-list-item {
+     cursor: pointer;
+     border-radius: 8px;
+     margin-top: 5px;
+     margin-bottom: 50px;
+ }
+
+ mat-list-item:hover {
+     background-color: #e8f0fe;
+ }
+
+ mat-list-item.active {
+     background-color: #1976d2;
+     color: white;
+ }
+
+
+
+
+ .dashboard-sidenav {
+     padding: 0 !important;
+     margin: 0;
+     width: 240px;
+     background-color: #f9fafb;
+     border-right: 1px solid #e0e0e0;
+     overflow-x: hidden;
+     white-space: nowrap;
+ }
+
+ .clinic-title {
+     margin: 0;
+     padding: 12px;
+     font-size: 16px;
+     font-weight: 600;
+     text-overflow: ellipsis;
+     overflow: hidden;
+     white-space: nowrap;
+     max-width: 100%;
+     cursor: default;
+ }
+
+ .clinic-tooltip {
+     background: #1976d2 !important;
+     /* match active color */
+     color: #fff !important;
+     font-size: 13px;
+     padding: 6px 10px;
+     border-radius: 6px;
+     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+ }
+
+ .dashboard-content {
+     width: calc(100% - 240px);
+     padding: 20px;
+     background: #f5f7fa;
+     min-height: 100vh;
+ }
+
+ .spinner-container {
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     height: 100vh;
+     /* Full viewport height */
+ }
+
+ .loading-state-overlay {
+     color: #1976d2;
+     position: absolute;
+     inset: 0;
+     backdrop-filter: blur(2px);
+     display: flex;
+     flex-direction: column;
+     justify-content: center;
+     align-items: center;
+     z-index: 10;
+ }

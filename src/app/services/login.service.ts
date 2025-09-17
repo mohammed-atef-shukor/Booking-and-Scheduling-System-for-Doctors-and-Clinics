@@ -23,9 +23,12 @@ export class LoginService extends BaseService {
 
     return this.httpClient.post<AuthTokenDto>(this.ENDPOINTS.logIn, logInRequestDto).pipe(
       tap((token: AuthTokenDto) => {
-        this.authService.TokenKey = token; // save token object in AuthService
+        this.authService.TokenKey = token;
       })
     );
+  }
+  isAdmin$(): Observable<boolean> {
+    return this.authService.isAdmin$();
   }
 
 

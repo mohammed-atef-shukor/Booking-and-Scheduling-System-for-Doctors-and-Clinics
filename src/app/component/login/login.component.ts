@@ -37,7 +37,7 @@ export class LoginComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private auth: LoginService,
+    private loginService: LoginService,
     private router: Router,
   ) { }
 
@@ -60,16 +60,13 @@ export class LoginComponent implements OnInit {
 
     const formValue = this.loginForm.getRawValue();
 
-    this.auth.login({
+    this.loginService.login({
       email: formValue.email,
       password: formValue.password,
     }).subscribe({
       next: (token) => {
         this.isLoading = false;
-        if (token) {
-          console.log('Login successful, token:', token);
-          this.router.navigate([AppRoutes.PROFILE]); // redirect after login
-        } else {
+        if (!token) {
           this.error = 'Login failed: No token returned';
         }
       },
@@ -77,6 +74,12 @@ export class LoginComponent implements OnInit {
         this.isLoading = false;
         this.error = 'incorrect email or password';
         console.error('Login error:', err);
+      },
+      complete: () => {
+        this.loginService.isAdmin$().subscribe(isAdmin => {
+          this.router.navigate([isAdmin ? AppRoutes.DASHBOARD : AppRoutes.DOCTOR]);
+        });
+
       }
     });
   }

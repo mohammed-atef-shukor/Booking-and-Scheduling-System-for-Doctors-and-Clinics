@@ -1,36 +1,64 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
+import { AppointmentsSectionComponent } from './component/appointments-section.component/appointments-section.component';
+import { DoctorsSectionComponent } from './component/doctors-section.component/doctors-section.component';
+import { SchedulesSectionComponent } from './component/schedules-section.component/schedules-section.component';
+import { SettingsSectionComponent } from './component/settings-section.component/settings-section.component';
+import { ClinicProfileService } from '../../services/clinic-profile.service';
+import { ClinicProfileResponse } from '../../models/ClinicProfileResponseDto';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+
 
 @Component({
   selector: 'app-clinic-dashboard',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatButtonModule],
+  imports: [
+    CommonModule,
+    MatSidenavModule,
+    MatListModule,
+    MatIconModule,
+    DoctorsSectionComponent,
+    AppointmentsSectionComponent,
+    SchedulesSectionComponent,
+    SettingsSectionComponent,
+    MatTooltipModule,
+    MatProgressSpinnerModule
+  ],
   templateUrl: './clinic-dashboard.component.html',
-  // styleUrls: ['./clinic-dashboard.component.scss']
+  styleUrls: ['./clinic-dashboard.component.css']
 })
 export class ClinicDashboardComponent {
-  doctors = [
-    { id: 1, name: 'Dr. Ali', specialty: 'Cardiology', available: true },
-    { id: 2, name: 'Dr. Sara', specialty: 'Dermatology', available: false },
-    { id: 3, name: 'Dr. Omar', specialty: 'Neurology', available: true }
-  ];
+  selectedTab: string = 'doctors';
+  clinicProfile!: ClinicProfileResponse;
+  loading: boolean = true;
+  constructor(
+    private clinicProfileService: ClinicProfileService
+  ) {
 
-  requests = [
-    { id: 101, patient: 'Mohammed', doctor: 'Dr. Ali', status: 'Pending' },
-    { id: 102, patient: 'Yousef', doctor: 'Dr. Sara', status: 'Approved' }
-  ];
-
-  acceptRequest(requestId: number) {
-    this.requests = this.requests.map(r =>
-      r.id === requestId ? { ...r, status: 'Approved' } : r
-    );
+  }
+  ngOnInit() {
+    this.clinicProfileService.GetClinicProfile().subscribe(
+      {
+        next: (profile) => {
+          console.log(profile)
+          if (profile)
+            this.clinicProfile = profile
+          this.loading = false
+        }
+      }
+    )
+  }
+  UpdateProfile(profile: ClinicProfileResponse) {
+    console.log('called')
+    this.clinicProfile = profile;
   }
 
-  rejectRequest(requestId: number) {
-    this.requests = this.requests.map(r =>
-      r.id === requestId ? { ...r, status: 'Rejected' } : r
-    );
-  }
+  @ViewChild('clinicTitle', { static: false }) clinicTitle!: ElementRef;
+  isTruncated = false;
+
+
 }

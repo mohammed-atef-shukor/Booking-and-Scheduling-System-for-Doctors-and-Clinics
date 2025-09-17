@@ -66,7 +66,7 @@ export class SignupComponent {
   }
 
   onSignup() {
-    if (this.signupForm.invalid) return;
+    // if (this.signupForm.invalid) return;
 
     this.isLoading = true;
     this.error = null;
