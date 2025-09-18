@@ -29,11 +29,11 @@ export class DoctorService extends BaseService {
         super();
     }
 
-    RegisterDoctor(doctorDto: AddDoctorRequest): Observable<any> {
+    RegisterDoctor(doctorDto: AddDoctorRequest): Observable<void> {
 
         console.log(doctorDto)
         // Make POST request with query parameters
-        return this.http.post(this.ENDPOINTS.AddDoctor, doctorDto);
+        return this.http.post<void>(this.ENDPOINTS.AddDoctor, doctorDto);
     }
 
     getCategories(): Observable<CategoryResponse> {

@@ -28,8 +28,7 @@ import { DoctorProfileResponse } from '../../../models/doctorsProfileDto';
       <div class="header-toolbar">
         <div class="title">
           <h2>👨‍⚕️ Doctors</h2>
-          <p class="subtitle">Manage doctors and their availability</p>
-        </div>
+         </div>
         <button mat-raised-button color="primary" (click)="openAddDoctorDialog()">+ Add Doctor</button>
       </div>
 
@@ -159,9 +158,16 @@ export class DoctorsSectionComponent implements AfterViewInit {
 
         dialogRef.afterClosed().subscribe((result: AddDoctorRequest | undefined) => {
           if (result) {
-            this.currentPage = 1;
-            this.doctors = [];
-            this.loadDoctors();
+            console.log(result)
+            this.doctorService.RegisterDoctor(result).subscribe({
+              next: () => {
+                this.currentPage = 1;
+                this.doctors = [];
+                this.loadDoctors();
+              }
+
+            })
+
           }
         });
       },
@@ -175,6 +181,7 @@ export class DoctorsSectionComponent implements AfterViewInit {
 
     this.doctorsViewService.getClinicDoctors(query).subscribe({
       next: (response) => {
+        console.log(response)
         const newDoctors = response.items.map(d => ({ ...d, available: true }));
         this.doctors = this.currentPage === 1 ? newDoctors : [...this.doctors, ...newDoctors];
         this.totalItems = response.totalCount;
