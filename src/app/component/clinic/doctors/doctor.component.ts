@@ -5,6 +5,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonModule } from '@angular/material/button';
+import { DoctorsViewService } from '../services/doctors-view.srevises';
 
 interface Appointment {
   id: number;
@@ -32,8 +33,18 @@ export class DoctorComponent {
   loading = true;
 
   appointments: Appointment[] = [];
+  constructor(
+    private doctorsViewService: DoctorsViewService,
+  ) {
 
+  }
   ngOnInit() {
+    console.log('from init')
+    this.doctorsViewService.getClinicDoctors(null).subscribe({
+      next(value) {
+        console.log(value)
+      },
+    })
     // Simulate fetching data
     setTimeout(() => {
       this.appointments = [

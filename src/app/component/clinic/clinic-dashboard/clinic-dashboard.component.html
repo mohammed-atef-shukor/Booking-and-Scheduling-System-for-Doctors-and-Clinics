@@ -1,56 +1,47 @@
-@if(loading){
-<div class="loading-state-overlay">
-  <mat-spinner></mat-spinner>
-  <p  >Loading ......</p>
-</div>
-}@else {
-<mat-sidenav-container class="dashboard-container">
-  <mat-sidenav mode="side" opened class="dashboard-sidenav">
-    <h3 #clinicTitle 
-        class="clinic-title"
-        [matTooltip]="isTruncated ? clinicProfile.name : ''"
-        matTooltipClass="clinic-tooltip">
+@if(loading) {
+  <div class="spinner-container"  >
+ 
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden" >Loading...</span>
+        </div>
 
-      🏥 {{ clinicProfile.name }} Clinic
-    </h3>
+      </div>
+} @else {
+  <mat-sidenav-container class="dashboard-container">
+    <mat-sidenav mode="side" opened class="dashboard-sidenav">
+      <h3 #clinicTitle 
+          class="clinic-title"
+          [matTooltip]="isTruncated ? clinicProfile.name : ''"
+          matTooltipClass="clinic-tooltip">
+        🏥 {{ clinicProfile.name }} Clinic
+      </h3>
 
-    <mat-nav-list>
-      <mat-list-item (click)="selectedTab = 'doctors'" [class.active]="selectedTab==='doctors'">
-        <mat-icon matListIcon>medical_services</mat-icon>
-        <span matLine>Doctors</span>
-      </mat-list-item>
+      <mat-nav-list>
+        <mat-list-item routerLink="doctor" routerLinkActive="active">
+          <mat-icon matListIcon>medical_services</mat-icon>
+          <span matLine>Doctors</span>
+        </mat-list-item>
 
-      <mat-list-item (click)="selectedTab = 'appointments'" [class.active]="selectedTab==='appointments'">
-        <mat-icon matListIcon>event</mat-icon>
-        <span matLine>Appointments</span>
-      </mat-list-item>
+        <mat-list-item routerLink="appointments" routerLinkActive="active">
+          <mat-icon matListIcon>event</mat-icon>
+          <span matLine>Appointments</span>
+        </mat-list-item>
 
-      <mat-list-item (click)="selectedTab = 'schedules'" [class.active]="selectedTab==='schedules'">
-        <mat-icon matListIcon>schedule</mat-icon>
-        <span matLine>Schedules</span>
-      </mat-list-item>
+        <mat-list-item routerLink="schedules" routerLinkActive="active">
+          <mat-icon matListIcon>schedule</mat-icon>
+          <span matLine>Schedules</span>
+        </mat-list-item>
 
-      <mat-list-item (click)="selectedTab = 'settings'" [class.active]="selectedTab==='settings'">
-        <mat-icon matListIcon>settings</mat-icon>
-        <span matLine>Settings</span>
-      </mat-list-item>
-    </mat-nav-list>
-  </mat-sidenav>
+        <mat-list-item routerLink="settings" routerLinkActive="active">
+          <mat-icon matListIcon>settings</mat-icon>
+          <span matLine>Settings</span>
+        </mat-list-item>
+      </mat-nav-list>
+    </mat-sidenav>
 
-  <mat-sidenav-content class="dashboard-content">
-    @if (selectedTab === 'doctors') {
-      <app-doctors-section></app-doctors-section>
-    }
-    @if (selectedTab === 'appointments') {
-      <app-appointments-section ></app-appointments-section>
-    }
-    @if (selectedTab === 'schedules') {
-      <app-schedules-section></app-schedules-section>
-    }
-    @if (selectedTab === 'settings') {
-      <app-settings-section [clinicProfile]="clinicProfile"  (UpdatedProfile)="UpdateProfile($event)"></app-settings-section>
-    }
-  </mat-sidenav-content>
-</mat-sidenav-container>
+    <mat-sidenav-content class="dashboard-content">
+      <!-- Child components will render here -->
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
 }
-

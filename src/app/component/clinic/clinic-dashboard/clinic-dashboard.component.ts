@@ -10,7 +10,7 @@ import { SettingsSectionComponent } from './component/settings-section.component
 
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
-import { Route, Router } from '@angular/router';
+import { Route, Router, RouterModule } from '@angular/router';
 import { AppRoutes } from '../../../config/app-routes.enum';
 import { ClinicProfileResponse } from '../models/ClinicProfileResponseDto';
 import { ClinicProfileService } from '../services/clinic-profile.service';
@@ -24,12 +24,9 @@ import { ClinicProfileService } from '../services/clinic-profile.service';
     MatSidenavModule,
     MatListModule,
     MatIconModule,
-    DoctorsSectionComponent,
-    AppointmentsSectionComponent,
-    SchedulesSectionComponent,
-    SettingsSectionComponent,
     MatTooltipModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    RouterModule
   ],
   templateUrl: './clinic-dashboard.component.html',
   styleUrls: ['./clinic-dashboard.component.css']

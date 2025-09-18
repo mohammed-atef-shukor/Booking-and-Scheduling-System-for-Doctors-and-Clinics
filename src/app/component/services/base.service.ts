@@ -9,10 +9,12 @@ export class BaseService {
     signUp: '/api/identity/registerClinicAdmin',
     logIn: '/api/identity/login',
     ClinicProfile: '/api/profile/clinic',
+    DoctorProfile: '/api/profile/doctor',
     ClinicProfileImage: '/api/profile/clinic/profileimage',
     AddDoctor: '/api/identity/registerDoctor',
     category: '/api/categories',
     UserInfo: '/api/identity/manage/info',
+    GetDoctors: '/api/clinic-doctors',
   };
 
   protected readonly baseUrl = environment.apiBaseUrl;
