@@ -4,13 +4,12 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
-import { catchError, of } from 'rxjs';
 import { AddDoctorDialogComponent } from './add-doctor-dialog.component/add-doctor-dialog.component';
 import { AddDoctorRequest, DoctorService } from '../../services/doctor.service';
 import { CategoryResponse } from '../../../../models/categoryResponseDto';
 import { DoctorsViewService } from '../../../services/doctors-view.srevises';
 import { DoctorsProfileRequest } from '../../../models/DoctorsProfileRequestDto';
-import { DoctorProfileResponse } from '../../../models/doctorsProfileDto';
+import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
 
 @Component({
   selector: 'app-doctors-section',
@@ -107,7 +106,7 @@ import { DoctorProfileResponse } from '../../../models/doctorsProfileDto';
 export class DoctorsSectionComponent implements AfterViewInit {
   @ViewChild('scrollContainer', { static: true }) scrollContainer!: ElementRef<HTMLDivElement>;
 
-  doctors: DoctorProfileResponse[] = [];
+  doctors: DataOfDoctorResponse[] = [];
   totalItems = 0;
   pageSize = 10;
   currentPage = 1;
@@ -191,7 +190,7 @@ export class DoctorsSectionComponent implements AfterViewInit {
     });
   }
 
-  trackById(index: number, doctor: DoctorProfileResponse) {
+  trackById(index: number, doctor: DataOfDoctorResponse) {
     return doctor.id ?? index;
   }
 }

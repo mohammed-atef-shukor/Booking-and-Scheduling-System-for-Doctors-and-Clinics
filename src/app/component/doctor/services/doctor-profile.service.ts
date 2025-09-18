@@ -1,9 +1,10 @@
 // clinic-profile.service.ts
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { catchError, Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse, } from '@angular/common/http';
+import { catchError, Observable, throwError } from 'rxjs';
 import { BaseService } from '../../services/base.service';
 import { ClinicProfileResponse } from '../../clinic/models/ClinicProfileResponseDto';
+import { DoctorProfile } from '../models/DoctorProfileDto';
 
 
 
@@ -15,19 +16,24 @@ export class DoctorProfileService extends BaseService {
         super();
     }
 
-    createDoctorProfile(formData: FormData): Observable<any> {
+    createDoctorProfile(formData: FormData): Observable<DoctorProfile> {
         console.log(formData.forEach(c => console.log(c)))
-        return this.http.post(this.ENDPOINTS.DoctorProfile, formData);
+        return this.http.post<DoctorProfile>(this.ENDPOINTS.DoctorProfile, formData);
     }
 
-    GetClinicProfile(): Observable<ClinicProfileResponse> {
-        return this.http.get<ClinicProfileResponse>(this.ENDPOINTS.ClinicProfile)
+    GetDoctorProfile(): Observable<DoctorProfile> {
+        return this.http.get<DoctorProfile>(this.ENDPOINTS.DoctorProfile).pipe(
+            catchError((error: HttpErrorResponse) => {
+                if (error.status === 400) {
+                    console.error('Bad Request (400):', error.error);
+                    // You can throw a custom error or handle it as you need
+
+                }
+                // Re-throw other errors
+                return throwError(() => error);
+            })
+        );
     }
 
-    updateProfileImage(image: File): Observable<any> {
-        const formData = new FormData();
-        formData.append('image', image);
-        return this.http.patch(this.ENDPOINTS.ClinicProfileImage, formData);
-    }
 
 }

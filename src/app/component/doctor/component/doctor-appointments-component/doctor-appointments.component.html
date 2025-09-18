@@ -1,0 +1,86 @@
+@if (isloading) {
+  <div class="loading-wrapper">
+    <mat-card class="loading-card">
+      <mat-spinner diameter="60" color="primary"></mat-spinner>
+      <p class="loading-text">Loading dashboard...</p>
+    </mat-card>
+  </div>
+} @else {
+  <mat-tab-group class="dashboard-tabs" mat-stretch-tabs [preserveContent]="true">
+    
+    <!-- Doctor Profile Tab -->
+    <mat-tab label="your Profile">
+      <div class="profile-container fade-in">
+        @if (doctorProfile) {
+          <mat-card class="profile-card">
+            <div class="profile-header">
+                <img [src]="'https://eminently-major-mastodon.ngrok-free.app/'+doctorProfile.profileImagePath" alt="Profile" class="profile-avatar" />
+
+               <div>
+                <h2>{{ doctorProfile.name }}</h2>
+                <p class="category">{{ doctorProfile.category }}</p>
+                <mat-chip color="primary" selected>{{ doctorProfile.gender }}</mat-chip>
+              </div>
+            </div>
+            <div class="profile-bio">
+              <h3>About</h3>
+              <p>{{ doctorProfile.bio }}</p>
+              <p class="dob">Born: {{ doctorProfile.dateOfBirth | date }}</p>
+            </div>
+          </mat-card>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- Appointments Tab -->
+    <mat-tab label="Appointments">
+      <div class="appointments-container fade-in">
+        <h2 class="section-title">My Appointments</h2>
+
+        <table mat-table [dataSource]="appointments" class="mat-elevation-z8 full-width modern-table">
+
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef> # </th>
+            <td mat-cell *matCellDef="let a">{{ a.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="patientName">
+            <th mat-header-cell *matHeaderCellDef> Patient </th>
+            <td mat-cell *matCellDef="let a">{{ a.patientName }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef> Date </th>
+            <td mat-cell *matCellDef="let a">{{ a.date | date }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="time">
+            <th mat-header-cell *matHeaderCellDef> Time </th>
+            <td mat-cell *matCellDef="let a">{{ a.time }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef> Status </th>
+            <td mat-cell *matCellDef="let a">
+              <mat-chip [color]="a.status === 'Completed' ? 'primary' : (a.status === 'Absent' ? 'warn' : 'accent')" selected>
+                {{ a.status }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef> Actions </th>
+            <td mat-cell *matCellDef="let a" class="actions-cell">
+              <button mat-stroked-button color="primary" (click)="updateStatus(a.id, 'Completed')">Complete</button>
+              <button mat-stroked-button color="accent" (click)="updateStatus(a.id, 'Absent')">Absent</button>
+              <button mat-stroked-button color="warn" (click)="updateStatus(a.id, 'Cancelled')">Cancel</button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+}

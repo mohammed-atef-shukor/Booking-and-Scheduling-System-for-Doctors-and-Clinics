@@ -4,8 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { BaseService } from '../../services/base.service';
 import { DoctorsProfileRequest } from '../models/DoctorsProfileRequestDto';
 import { Observable } from 'rxjs';
-import { DoctorProfile } from '../clinic-dashboard/services/doctor.service';
-import { DoctorProfileResponse, PagedDoctorsResponse } from '../models/doctorsProfileDto';
+import { PagedDoctorsResponse } from '../models/doctorsProfileDto';
 @Injectable({
     providedIn: 'root'
 })

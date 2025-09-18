@@ -1,0 +1,98 @@
+.loading-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 70vh;
+}
+
+.loading-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem;
+}
+
+.loading-text {
+    margin-top: 1rem;
+    font-weight: 500;
+    color: #555;
+}
+
+.dashboard-tabs {
+    margin: 1rem;
+    min-height: 85vh;
+    /* keeps tab height stable */
+}
+
+.mat-mdc-tab-body-wrapper {
+    overflow: hidden;
+    /* prevents scrollbar flicker */
+}
+
+.profile-container {
+    display: flex;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.profile-card {
+    max-width: 600px;
+    width: 100%;
+    padding: 1.5rem;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.category {
+    font-size: 0.9rem;
+    color: gray;
+}
+
+.profile-bio {
+    margin-top: 1.5rem;
+}
+
+.appointments-container {
+    padding: 1.5rem;
+}
+
+.section-title {
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.actions-cell button {
+    margin-right: 0.5rem;
+}
+
+/* Smooth fade animation for tab content */
+.mat-mdc-tab-body.mat-mdc-tab-body-active {
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

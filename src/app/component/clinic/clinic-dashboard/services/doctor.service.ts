@@ -5,13 +5,7 @@ import { catchError, Observable, of } from 'rxjs';
 import { CategoryResponse } from '../../../models/categoryResponseDto';
 import { BaseService } from '../../../services/base.service';
 
-export interface DoctorProfile {
-    Name: string;
-    Gender: string;
-    DateOfBirth: string; // in format 'YYYY-MM-DD'
-    Bio: string;
-    ExperienceYears?: number;
-}
+
 export interface AddDoctorRequest {
     email: string;
     password: string;

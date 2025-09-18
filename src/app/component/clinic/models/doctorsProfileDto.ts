@@ -1,14 +1,14 @@
-export interface DoctorProfileResponse {
+export interface DataOfDoctorResponse {
     id: string;
-    name: string;//display it i ui 
-    rating: number; //display it i ui 
-    reviews: number; //display it i ui 
-    experience: number; //display it i ui 
-    patientCount: number;//display it i ui 
-    bio: string; //display it i ui 
+    name: string;
+    rating: number;
+    reviews: number;
+    experience: number;
+    patientCount: number;
+    bio: string;
 }
 export interface PagedDoctorsResponse {
-    items: DoctorProfileResponse[];
+    items: DataOfDoctorResponse[];
     totalCount: number;
     hasNext: boolean;
     hasPrevious: boolean;

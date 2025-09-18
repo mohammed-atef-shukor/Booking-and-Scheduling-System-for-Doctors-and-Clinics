@@ -1,0 +1,44 @@
+/* Enhanced Button styles */
+.login-btn {
+    position: relative;
+    background: linear-gradient(90deg, #28a745 0%, #34c759 100%);
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px 0;
+    border-radius: 25px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    overflow: hidden;
+}
+
+.login-btn:hover {
+    transform: scale(1.03);
+    background: linear-gradient(90deg, #34c759 0%, #28a745 100%);
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+}
+
+.login-btn:active {
+    transform: scale(0.98);
+    background: linear-gradient(90deg, #218838 0%, #2cb44f 100%);
+}
+
+.login-btn:disabled {
+    cursor: not-allowed;
+    background: #91ad97;
+    box-shadow: none;
+}
+
+.login-btn mat-spinner {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.login-btn span {
+    transition: opacity 0.3s ease;
+}
+
+.login-btn:disabled span {
+    opacity: 0.7;
+}

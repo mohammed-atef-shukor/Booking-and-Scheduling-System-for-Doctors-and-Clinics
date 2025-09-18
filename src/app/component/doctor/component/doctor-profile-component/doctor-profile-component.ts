@@ -9,6 +9,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { DoctorProfileService } from '../../services/doctor-profile.service';
+import { DoctorProfile } from '../../models/DoctorProfileDto';
+import { Router } from '@angular/router';
+import { AppRoutes } from '../../../../config/app-routes.enum';
 
 @Component({
   selector: 'app-doctor-profile',
@@ -31,12 +34,17 @@ export class DoctorProfileComponent {
   doctorForm: FormGroup;
   selectedFile: File | null = null;
   profileImagePreview: string | null = null;
-  defaultImage = 'https://via.placeholder.com/200';
+  defaultImage = 'https://eminently-major-mastodon.ngrok-free.app/images/defaults/doctor_default_profile_image.jpg';
   title = 'Doctor Profile';
   isLoading = false;
   message = '';
 
-  constructor(private fb: FormBuilder, private doctorService: DoctorProfileService) {
+  constructor(
+    private fb: FormBuilder,
+    private doctorService: DoctorProfileService,
+    private router: Router
+
+  ) {
     this.doctorForm = this.fb.group({
       name: ['', Validators.required],
       gender: ['', Validators.required],
@@ -65,18 +73,11 @@ export class DoctorProfileComponent {
       this.message = 'Please fill all required fields';
       return;
     }
-
     this.isLoading = true;
-
     const formData = new FormData();
     formData.append('Name', this.doctorForm.get('name')?.value);
     formData.append('Gender', this.doctorForm.get('gender')?.value);
-
-    // ✅ Fix: convert Date object to yyyy-MM-dd string
-
     formData.append('DateOfBirth', this.doctorForm.get('dateOfBirth')?.value);
-
-
     formData.append('Bio', this.doctorForm.get('bio')?.value);
     formData.append('ExperienceYears', this.doctorForm.get('experienceYears')?.value || '');
 
@@ -85,13 +86,15 @@ export class DoctorProfileComponent {
     }
 
     this.doctorService.createDoctorProfile(formData).subscribe({
-      next: () => {
+      next: (res: DoctorProfile) => {
+
         this.isLoading = false;
         this.message = 'Profile created successfully!';
+        this.router.navigate([AppRoutes.DOCTORAPPOINTMENTS])
       },
       error: (err) => {
         this.isLoading = false;
-        this.message = 'Error creating profile: ' + err.message;
+        this.message = 'Error creating profile';
       }
     });
   }
