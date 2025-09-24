@@ -20,6 +20,9 @@ export class DoctorProfileService extends BaseService {
         console.log(formData.forEach(c => console.log(c)))
         return this.http.post<DoctorProfile>(this.ENDPOINTS.DoctorProfile, formData);
     }
+    updateDoctorProfile(formData: DoctorProfile): Observable<DoctorProfile> {
+        return this.http.post<DoctorProfile>(this.ENDPOINTS.DoctorProfile, formData);
+    }
 
     GetDoctorProfile(): Observable<DoctorProfile> {
         return this.http.get<DoctorProfile>(this.ENDPOINTS.DoctorProfile).pipe(

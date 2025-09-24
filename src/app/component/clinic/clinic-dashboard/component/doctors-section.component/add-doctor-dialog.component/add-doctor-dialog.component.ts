@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { CategoryResponse } from '../../../../../models/categoryResponseDto';
+import { MediaService } from '../../../../../services/media.service';
 
 @Component({
   selector: 'app-add-doctor-dialog',
@@ -43,7 +44,7 @@ import { CategoryResponse } from '../../../../../models/categoryResponseDto';
     @for (cat of data.categories; track cat.id) {
       <mat-option [value]="cat.name"  style="background-color: white;">
         @if (cat.logoPath) {
-          <img [src]="'https://eminently-major-mastodon.ngrok-free.app' + cat.logoPath"
+          <img [src]="mediaService.getUrlMedia(cat.logoPath)"
                [alt]="cat.name"
                width="20" height="20"
               >
@@ -71,6 +72,7 @@ export class AddDoctorDialogComponent {
   doctor = { email: 'mshukurD1@gmail.com', password: 'secret12_12A', categoryName: 'Pulmonology', };
   constructor(
     private dialogRef: MatDialogRef<AddDoctorDialogComponent>,
+    public mediaService: MediaService,
     @Inject(MAT_DIALOG_DATA) public data: { categories: CategoryResponse[] }
   ) {
 

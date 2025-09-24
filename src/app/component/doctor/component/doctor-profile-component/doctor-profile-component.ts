@@ -12,6 +12,7 @@ import { DoctorProfileService } from '../../services/doctor-profile.service';
 import { DoctorProfile } from '../../models/DoctorProfileDto';
 import { Router } from '@angular/router';
 import { AppRoutes } from '../../../../config/app-routes.enum';
+import { MediaService } from '../../../services/media.service';
 
 @Component({
   selector: 'app-doctor-profile',
@@ -34,7 +35,6 @@ export class DoctorProfileComponent {
   doctorForm: FormGroup;
   selectedFile: File | null = null;
   profileImagePreview: string | null = null;
-  defaultImage = 'https://eminently-major-mastodon.ngrok-free.app/images/defaults/doctor_default_profile_image.jpg';
   title = 'Doctor Profile';
   isLoading = false;
   message = '';
@@ -42,7 +42,8 @@ export class DoctorProfileComponent {
   constructor(
     private fb: FormBuilder,
     private doctorService: DoctorProfileService,
-    private router: Router
+    private router: Router,
+    public mediaService: MediaService,
 
   ) {
     this.doctorForm = this.fb.group({

@@ -14,7 +14,7 @@
         @if (doctorProfile) {
           <mat-card class="profile-card">
             <div class="profile-header">
-                <img [src]="'https://eminently-major-mastodon.ngrok-free.app/'+doctorProfile.profileImagePath" alt="Profile" class="profile-avatar" />
+                <img [src]="  mediaService.getUrlOfDoctorProfile(doctorProfile.profileImagePath)" alt="Profile" class="profile-avatar" />
 
                <div>
                 <h2>{{ doctorProfile.name }}</h2>

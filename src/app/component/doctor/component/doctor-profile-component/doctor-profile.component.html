@@ -10,7 +10,7 @@
       <div class="position-relative d-inline-block">
         <!-- Profile Image -->
         <img
-          [src]="profileImagePreview || defaultImage "
+          [src]="profileImagePreview || mediaService.getUrlOfDoctorProfile()"
           alt="Profile Preview"
           class="img-fluid rounded-circle shadow"
           style="height: 200px; width: 200px; object-fit: cover;"

@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "https://eminently-major-mastodon.ngrok-free.app",
+    "target": "https://highlighted-wrist-josh-assumed.trycloudflare.com",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
