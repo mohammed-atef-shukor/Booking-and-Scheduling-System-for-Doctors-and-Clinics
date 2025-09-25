@@ -45,13 +45,15 @@ import { DoctorProfile } from '../../models/DoctorProfileDto';
 })
 export class DoctorAppointmentsComponent implements OnInit {
   appointments: Appointment[] = [];
-  displayedColumns: string[] = ['patientName', 'gender', 'age', 'date', 'time',];
+  displayedColumns: string[] = ['patientName', 'gender', 'age', 'date', 'time'];
   isLoading: boolean = false;
+  isSaving: boolean = false;
   doctorProfile?: DoctorProfile;
   profileForm!: FormGroup;
   editMode: boolean = false;
-  genders = ['Male', 'Female', 'Other'];
+  genders = ['Male', 'Female'];
   selectedStatus: AppointmentStatus = 'Upcoming';
+  selectedImageFile?: File;
 
   constructor(
     private appointmentService: AppointmentService,
@@ -81,7 +83,7 @@ export class DoctorAppointmentsComponent implements OnInit {
   initForm(profile: DoctorProfile): void {
     this.profileForm = this.fb.group({
       name: [profile.name, [Validators.required]],
-      category: [profile.category, [Validators.required]],
+      experienceYears: [profile.experienceYears, [Validators.required]],
       gender: [profile.gender, [Validators.required]],
       dateOfBirth: [profile.dateOfBirth, [Validators.required]],
       bio: [profile.bio, [Validators.required]],
@@ -97,30 +99,40 @@ export class DoctorAppointmentsComponent implements OnInit {
   }
 
   saveProfile(): void {
-
     if (this.profileForm.invalid) return;
+    this.isSaving = true;
+    const { name, gender, dateOfBirth, bio, experienceYears } = this.profileForm.value;
 
-    console.log(this.profileForm.value);
-    const updatedProfile: DoctorProfile = this.profileForm.value;
-    this.doctorProfileService.updateDoctorProfile(updatedProfile).subscribe({
+    this.doctorProfileService.updateDoctorProfile(
+      name,
+      gender,
+      dateOfBirth,
+      bio,
+      experienceYears,
+      this.selectedImageFile
+    ).subscribe({
       next: (res) => {
         console.log('Profile updated', res);
         this.doctorProfile = res;
         this.editMode = false;
+        this.isSaving = false
       },
       error: (err) => {
         console.error('Update failed', err);
+        this.isSaving = false
       }
     });
   }
-
+  filePreview?: string;
   onFileChange(event: any): void {
     const file = event.target.files[0];
     if (file) {
       const reader = new FileReader();
       reader.onload = () => {
-        this.profileForm.patchValue({ profileImagePath: reader.result });
+        // this.profileForm.patchValue({ profileImagePath: reader.result });
+        this.filePreview = reader.result as string;
       };
+      this.selectedImageFile = file;
       reader.readAsDataURL(file);
     }
   }

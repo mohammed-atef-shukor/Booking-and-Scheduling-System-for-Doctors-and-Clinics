@@ -5,8 +5,7 @@ import { BaseService } from './base.service';
 export class MediaService extends BaseService {
 
     getUrlMedia(mediaPath: string): string {
-        return `${this.baseUrl}${mediaPath}`
-
+        return `${this.baseUrl}/` + mediaPath;
     }
     getUrlOfDoctorProfile(): string {
         return `${this.baseUrl}${'/images/defaults/doctor_default_profile_image.jpg'}`

@@ -3,7 +3,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, } from '@angular/common/http';
 import { catchError, Observable, throwError } from 'rxjs';
 import { BaseService } from '../../services/base.service';
-import { ClinicProfileResponse } from '../../clinic/models/ClinicProfileResponseDto';
 import { DoctorProfile } from '../models/DoctorProfileDto';
 
 
@@ -20,10 +19,7 @@ export class DoctorProfileService extends BaseService {
         console.log(formData.forEach(c => console.log(c)))
         return this.http.post<DoctorProfile>(this.ENDPOINTS.DoctorProfile, formData);
     }
-    updateDoctorProfile(formData: DoctorProfile): Observable<DoctorProfile> {
-        console.log(formData)
-        return this.http.patch<DoctorProfile>(this.ENDPOINTS.DoctorProfile, formData);
-    }
+
 
     GetDoctorProfile(): Observable<DoctorProfile> {
         return this.http.get<DoctorProfile>(this.ENDPOINTS.DoctorProfile).pipe(
@@ -37,6 +33,29 @@ export class DoctorProfileService extends BaseService {
                 return throwError(() => error);
             })
         );
+    }
+
+
+    updateDoctorProfile(
+        name: string,
+        gender: string,
+        dateOfBirth: string,
+        bio: string,
+        experienceYears: string,
+        profileImage?: File
+    ): Observable<DoctorProfile> {
+
+        const formData = new FormData();
+        formData.append('name', name);
+        formData.append('gender', gender);
+        formData.append('dateOfBirth', dateOfBirth);
+        formData.append('bio', bio);
+        formData.append('experienceYears', experienceYears);
+        if (profileImage) {
+            formData.append('profileImage', profileImage);
+        }
+        console.log(experienceYears);
+        return this.http.patch<DoctorProfile>(this.ENDPOINTS.DoctorProfile, formData,);
     }
 
 

@@ -5,4 +5,5 @@ export interface DoctorProfile {
     profileImagePath: string;
     category: string;
     bio: string;
+    experienceYears: string
 }
