@@ -21,7 +21,8 @@ export class DoctorProfileService extends BaseService {
         return this.http.post<DoctorProfile>(this.ENDPOINTS.DoctorProfile, formData);
     }
     updateDoctorProfile(formData: DoctorProfile): Observable<DoctorProfile> {
-        return this.http.post<DoctorProfile>(this.ENDPOINTS.DoctorProfile, formData);
+        console.log(formData)
+        return this.http.patch<DoctorProfile>(this.ENDPOINTS.DoctorProfile, formData);
     }
 
     GetDoctorProfile(): Observable<DoctorProfile> {

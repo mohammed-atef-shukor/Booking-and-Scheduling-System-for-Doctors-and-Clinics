@@ -3,9 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
-import { Appointment, AppointmentService } from '../../services/appointment.service';
+import { AppointmentService } from '../../services/appointment.service';
 import { DoctorProfileService } from '../../services/doctor-profile.service';
-import { DoctorProfile } from '../../models/DoctorProfileDto';
+import { Appointment, AppointmentStatus } from '../../models/AppointmentDto';
 import { Router } from '@angular/router';
 import { AppRoutes } from '../../../../config/app-routes.enum';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -18,6 +18,8 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
 import { MediaService } from '../../../services/media.service';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { DoctorProfile } from '../../models/DoctorProfileDto';
 
 @Component({
   selector: 'app-doctor-appointments',
@@ -35,46 +37,48 @@ import { MediaService } from '../../../services/media.service';
     MatInputModule,
     MatDatepickerModule,
     MatNativeDateModule,
-    MatSelectModule
+    MatSelectModule,
+    MatButtonToggleModule
   ],
   templateUrl: './doctor-appointments.component.html',
   styleUrls: ['./doctor-appointments.component.css']
 })
 export class DoctorAppointmentsComponent implements OnInit {
   appointments: Appointment[] = [];
-  displayedColumns: string[] = ['id', 'patientName', 'date', 'time', 'status', 'actions'];
-  isloading: boolean = false;
+  displayedColumns: string[] = ['patientName', 'gender', 'age', 'date', 'time',];
+  isLoading: boolean = false;
   doctorProfile?: DoctorProfile;
   profileForm!: FormGroup;
   editMode: boolean = false;
   genders = ['Male', 'Female', 'Other'];
+  selectedStatus: AppointmentStatus = 'Upcoming';
 
   constructor(
     private appointmentService: AppointmentService,
     private doctorProfileService: DoctorProfileService,
     private fb: FormBuilder,
     private router: Router,
-    public mediaService: MediaService,
+    public mediaService: MediaService
   ) { }
 
   ngOnInit(): void {
-    this.isloading = true;
+    this.isLoading = true;
     this.doctorProfileService.GetDoctorProfile().subscribe({
       next: (res: DoctorProfile) => {
-        console.log(res)
+        console.log(res);
         this.doctorProfile = res;
         this.initForm(res);
-        this.isloading = false;
+        this.isLoading = false;
         this.loadAppointments();
       },
       error: () => {
         this.router.navigate([AppRoutes.DOCTORPROFILE]);
-        this.isloading = false;
+        this.isLoading = false;
       }
     });
   }
 
-  initForm(profile: DoctorProfile) {
+  initForm(profile: DoctorProfile): void {
     this.profileForm = this.fb.group({
       name: [profile.name, [Validators.required]],
       category: [profile.category, [Validators.required]],
@@ -85,18 +89,22 @@ export class DoctorAppointmentsComponent implements OnInit {
     });
   }
 
-  toggleEdit() {
+  toggleEdit(): void {
     this.editMode = !this.editMode;
     if (!this.editMode && this.doctorProfile) {
-      this.initForm(this.doctorProfile); // reset on cancel
+      this.initForm(this.doctorProfile);
     }
   }
 
-  saveProfile() {
+  saveProfile(): void {
+
     if (this.profileForm.invalid) return;
+
+    console.log(this.profileForm.value);
     const updatedProfile: DoctorProfile = this.profileForm.value;
     this.doctorProfileService.updateDoctorProfile(updatedProfile).subscribe({
       next: (res) => {
+        console.log('Profile updated', res);
         this.doctorProfile = res;
         this.editMode = false;
       },
@@ -106,19 +114,7 @@ export class DoctorAppointmentsComponent implements OnInit {
     });
   }
 
-  loadAppointments() {
-    // this.appointmentService.getDoctorAppointments('').subscribe(data => {
-    //   this.appointments = data;
-    // });
-  }
-
-  updateStatus(id: number, status: string) {
-    this.appointmentService.updateAppointmentStatus(id, status).subscribe(() => {
-      this.loadAppointments();
-    });
-  }
-
-  onFileChange(event: any) {
+  onFileChange(event: any): void {
     const file = event.target.files[0];
     if (file) {
       const reader = new FileReader();
@@ -126,6 +122,37 @@ export class DoctorAppointmentsComponent implements OnInit {
         this.profileForm.patchValue({ profileImagePath: reader.result });
       };
       reader.readAsDataURL(file);
+    }
+  }
+
+  loadAppointments(): void {
+    this.appointmentService.getDoctorAppointments(this.selectedStatus).subscribe(data => {
+      this.appointments = data;
+      console.log(data);
+    });
+  }
+
+  onStatusChange(status: AppointmentStatus): void {
+    this.selectedStatus = status;
+    this.loadAppointments();
+  }
+
+  updateStatus(id: number, status: string): void {
+    this.appointmentService.updateAppointmentStatus(id, status).subscribe(() => {
+      this.loadAppointments();
+    });
+  }
+
+  getStatusColor(status: AppointmentStatus): string {
+    switch (status) {
+      case 'Upcoming':
+        return 'primary';
+      case 'Completed':
+        return 'accent';
+      case 'Canceled':
+        return 'warn';
+      default:
+        return 'primary';
     }
   }
 }

@@ -8,8 +8,8 @@ export class MediaService extends BaseService {
         return `${this.baseUrl}${mediaPath}`
 
     }
-    getUrlOfDoctorProfile(mediaPath?: string): string {
-        return `${this.baseUrl}/${mediaPath ?? 'images/defaults/doctor_default_profile_image.jpg'}`
+    getUrlOfDoctorProfile(): string {
+        return `${this.baseUrl}${'/images/defaults/doctor_default_profile_image.jpg'}`
 
     }
 }

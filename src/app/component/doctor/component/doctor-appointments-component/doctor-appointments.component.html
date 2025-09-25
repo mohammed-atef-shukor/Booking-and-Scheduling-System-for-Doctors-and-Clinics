@@ -1,86 +1,149 @@
-@if (isloading) {
-  <div class="loading-wrapper">
-    <mat-card class="loading-card">
-      <mat-spinner diameter="60" color="primary"></mat-spinner>
-      <p class="loading-text">Loading dashboard...</p>
-    </mat-card>
-  </div>
-} @else {
-  <mat-tab-group class="dashboard-tabs" mat-stretch-tabs [preserveContent]="true">
-    
-    <!-- Doctor Profile Tab -->
-    <mat-tab label="your Profile">
-      <div class="profile-container fade-in">
-        @if (doctorProfile) {
-          <mat-card class="profile-card">
-            <div class="profile-header">
-                <img [src]="  mediaService.getUrlOfDoctorProfile(doctorProfile.profileImagePath)" alt="Profile" class="profile-avatar" />
+<mat-card class="profile-card">
+  <mat-tab-group mat-align-tabs="start" class="tab-group">
+    <!-- Profile Tab -->
+    <mat-tab label="Profile">
+      <div class="profile-container" *ngIf="doctorProfile && !isLoading; else loadingSpinner">
+        <div class="profile-header">
+          <h2>Doctor Profile</h2>
+          <button mat-raised-button color="primary" (click)="toggleEdit()" *ngIf="!editMode">Edit Profile</button>
+          <div *ngIf="editMode" class="edit-actions">
+            <button mat-raised-button color="primary" (click)="saveProfile()">Save</button>
+            <button mat-stroked-button (click)="toggleEdit()">Cancel</button>
+          </div>
+        </div>
 
-               <div>
-                <h2>{{ doctorProfile.name }}</h2>
-                <p class="category">{{ doctorProfile.category }}</p>
-                <mat-chip color="primary" selected>{{ doctorProfile.gender }}</mat-chip>
+        <form [formGroup]="profileForm" *ngIf="editMode; else viewProfile">
+          <div class="profile-form">
+            <div class="form-section">
+              <mat-form-field  >
+                <mat-label>Name</mat-label>
+                <input matInput formControlName="name">
+                <mat-error *ngIf="profileForm.get('name')?.hasError('required')">Name is required</mat-error>
+              </mat-form-field>
+
+              <mat-form-field  >
+                <mat-label>Category/Specialty</mat-label>
+                <input matInput formControlName="category">
+                <mat-error *ngIf="profileForm.get('category')?.hasError('required')">Category is required</mat-error>
+              </mat-form-field>
+
+              <mat-form-field  >
+                <mat-label>Gender</mat-label>
+                <mat-select formControlName="gender">
+                  <mat-option style="background-color: white;" *ngFor="let gender of genders" [value]="gender">{{ gender }}</mat-option>
+                </mat-select>
+                <mat-error *ngIf="profileForm.get('gender')?.hasError('required')">Gender is required</mat-error>
+              </mat-form-field>
+
+              <mat-form-field  >
+                <mat-label>Date of Birth</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="dateOfBirth">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                <mat-error *ngIf="profileForm.get('dateOfBirth')?.hasError('required')">Date of Birth is required</mat-error>
+              </mat-form-field>
+
+              <mat-form-field class="full-width">
+                <mat-label>Bio</mat-label>
+                <textarea matInput formControlName="bio" rows="5"></textarea>
+                <mat-error *ngIf="profileForm.get('bio')?.hasError('required')">Bio is required</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="image-section">
+              <div class="image-preview">
+                <img [src]="profileForm.get('profileImagePath')?.value || mediaService.getUrlOfDoctorProfile()" alt="Profile Image" class="profile-image">
               </div>
+              <input type="file" accept="image/*" (change)="onFileChange($event)" class="file-input">
+              <mat-hint>Upload a new profile image</mat-hint>
             </div>
-            <div class="profile-bio">
-              <h3>About</h3>
-              <p>{{ doctorProfile.bio }}</p>
-              <p class="dob">Born: {{ doctorProfile.dateOfBirth | date }}</p>
+          </div>
+        </form>
+
+        <ng-template #viewProfile>
+          <div class="profile-view">
+            <div class="image-section">
+              <img [src]=" mediaService.getUrlOfDoctorProfile()" alt="Profile Image" class="profile-image">
             </div>
-          </mat-card>
-        }
+            <div class="info-section">
+              <p><strong>Name:</strong> {{ doctorProfile.name }}</p>
+              <p><strong>Category:</strong> {{ doctorProfile.category }}</p>
+              <p><strong>Gender:</strong> {{ doctorProfile.gender }}</p>
+              <p><strong>Date of Birth:</strong> {{ doctorProfile.dateOfBirth | date }}</p>
+              <p><strong>Bio:</strong> {{ doctorProfile.bio }}</p>
+            </div>
+          </div>
+        </ng-template>
       </div>
     </mat-tab>
 
     <!-- Appointments Tab -->
     <mat-tab label="Appointments">
-      <div class="appointments-container fade-in">
-        <h2 class="section-title">My Appointments</h2>
+      <div class="appointments-container" *ngIf="!isLoading; else loadingSpinner">
+        <div class="filter-section">
+          <mat-button-toggle-group [value]="selectedStatus" (change)="onStatusChange($event.value)">
+            <mat-button-toggle value="Upcoming">Upcoming</mat-button-toggle>
+            <mat-button-toggle value="Completed">Completed</mat-button-toggle>
+            <mat-button-toggle value="Canceled">Canceled</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
 
-        <table mat-table [dataSource]="appointments" class="mat-elevation-z8 full-width modern-table">
-
-          <ng-container matColumnDef="id">
-            <th mat-header-cell *matHeaderCellDef> # </th>
-            <td mat-cell *matCellDef="let a">{{ a.id }}</td>
-          </ng-container>
+        <mat-table [dataSource]="appointments" class="appointments-table">
+          
 
           <ng-container matColumnDef="patientName">
-            <th mat-header-cell *matHeaderCellDef> Patient </th>
-            <td mat-cell *matCellDef="let a">{{ a.patientName }}</td>
+            <mat-header-cell *matHeaderCellDef> Patient Name </mat-header-cell>
+            <mat-cell *matCellDef="let appointment"> {{ appointment.patientInfo.name }} </mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="gender">
+            <mat-header-cell *matHeaderCellDef> Patient gender </mat-header-cell>
+            <mat-cell *matCellDef="let appointment"> {{ appointment.patientInfo.gender }} </mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="age">
+            <mat-header-cell *matHeaderCellDef> Patient age </mat-header-cell>
+            <mat-cell *matCellDef="let appointment"> {{ appointment.patientInfo.age }} </mat-cell>
           </ng-container>
 
           <ng-container matColumnDef="date">
-            <th mat-header-cell *matHeaderCellDef> Date </th>
-            <td mat-cell *matCellDef="let a">{{ a.date | date }}</td>
+            <mat-header-cell *matHeaderCellDef> Date </mat-header-cell>
+            <mat-cell *matCellDef="let appointment"> {{ appointment.date | date:'mediumDate' }} </mat-cell>
           </ng-container>
 
           <ng-container matColumnDef="time">
-            <th mat-header-cell *matHeaderCellDef> Time </th>
-            <td mat-cell *matCellDef="let a">{{ a.time }}</td>
+            <mat-header-cell *matHeaderCellDef> Time </mat-header-cell>
+            <mat-cell *matCellDef="let appointment"> {{ appointment.start }} - {{ appointment.end }} </mat-cell>
           </ng-container>
 
           <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef> Status </th>
-            <td mat-cell *matCellDef="let a">
-              <mat-chip [color]="a.status === 'Completed' ? 'primary' : (a.status === 'Absent' ? 'warn' : 'accent')" selected>
-                {{ a.status }}
-              </mat-chip>
-            </td>
+            <mat-header-cell *matHeaderCellDef> Status </mat-header-cell>
+            <mat-cell *matCellDef="let appointment">
+              <mat-chip [color]="getStatusColor(appointment.status)" selected>{{ appointment.status }}</mat-chip>
+            </mat-cell>
           </ng-container>
 
           <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef> Actions </th>
-            <td mat-cell *matCellDef="let a" class="actions-cell">
-              <button mat-stroked-button color="primary" (click)="updateStatus(a.id, 'Completed')">Complete</button>
-              <button mat-stroked-button color="accent" (click)="updateStatus(a.id, 'Absent')">Absent</button>
-              <button mat-stroked-button color="warn" (click)="updateStatus(a.id, 'Cancelled')">Cancel</button>
-            </td>
+            <mat-header-cell *matHeaderCellDef> Actions </mat-header-cell>
+            <mat-cell *matCellDef="let appointment">
+              <button mat-icon-button color="primary" (click)="updateStatus(appointment.appointmentId, 'Completed')" *ngIf="appointment.status === 'Upcoming'" matTooltip="Mark as Completed">
+                <mat-icon>check_circle</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="updateStatus(appointment.appointmentId, 'Canceled')" *ngIf="appointment.status === 'Upcoming'" matTooltip="Cancel">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </mat-cell>
           </ng-container>
 
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-        </table>
+          <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+          <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+        </mat-table>
       </div>
     </mat-tab>
   </mat-tab-group>
-}
+
+  <ng-template #loadingSpinner>
+    <div class="loading">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Loading...</p>
+    </div>
+  </ng-template>
+</mat-card>

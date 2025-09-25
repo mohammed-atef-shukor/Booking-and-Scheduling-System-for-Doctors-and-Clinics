@@ -1,98 +1,132 @@
-.loading-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 70vh;
-}
-
-.loading-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 2rem;
-}
-
-.loading-text {
-    margin-top: 1rem;
-    font-weight: 500;
-    color: #555;
-}
-
-.dashboard-tabs {
-    margin: 1rem;
-    min-height: 85vh;
-    /* keeps tab height stable */
-}
-
-.mat-mdc-tab-body-wrapper {
-    overflow: hidden;
-    /* prevents scrollbar flicker */
-}
-
-.profile-container {
-    display: flex;
-    justify-content: center;
-    padding: 2rem;
-}
-
 .profile-card {
-    max-width: 600px;
-    width: 100%;
-    padding: 1.5rem;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: #ffffff;
+}
+
+.tab-group {
+    border-radius: 8px;
+}
+
+.profile-container, .appointments-container {
+    padding: 20px;
 }
 
 .profile-header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    margin-bottom: 20px;
 }
 
-.profile-avatar {
-    width: 80px;
-    height: 80px;
+.profile-header h2 {
+    font-size: 24px;
+    font-weight: 500;
+    color: #333;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.profile-form, .profile-view {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.form-section {
+    flex: 1;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.image-section {
+    text-align: center;
+    min-width: 200px;
+}
+
+.profile-image {
+    width: 150px;
+    height: 150px;
     border-radius: 50%;
     object-fit: cover;
+    margin-bottom: 10px;
+    border: 2px solid #e0e0e0;
 }
 
-.category {
-    font-size: 0.9rem;
-    color: gray;
-}
-
-.profile-bio {
-    margin-top: 1.5rem;
-}
-
-.appointments-container {
-    padding: 1.5rem;
-}
-
-.section-title {
-    margin-bottom: 1rem;
-    font-weight: 600;
+.file-input {
+    margin-top: 10px;
 }
 
 .full-width {
     width: 100%;
 }
 
-.actions-cell button {
-    margin-right: 0.5rem;
+.info-section p {
+    margin: 10px 0;
+    font-size: 16px;
+    color: #444;
 }
 
-/* Smooth fade animation for tab content */
-.mat-mdc-tab-body.mat-mdc-tab-body-active {
-    animation: fadeIn 0.4s ease-in-out;
+.info-section strong {
+    color: #222;
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
+.filter-section {
+    margin-bottom: 20px;
+}
+
+.appointments-table {
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+mat-table {
+    background: #f9f9f9;
+}
+
+mat-header-cell, mat-cell {
+    padding: 10px;
+    font-size: 14px;
+}
+
+mat-header-cell {
+    font-weight: 600;
+    color: #333;
+}
+
+mat-chip {
+    min-width: 80px;
+    text-align: center;
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+}
+
+@media (max-width: 600px) {
+    .profile-form, .profile-view {
+        flex-direction: column;
     }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
+    .profile-image {
+        width: 100px;
+        height: 100px;
+    }
+
+    .form-section {
+        min-width: 100%;
     }
 }
