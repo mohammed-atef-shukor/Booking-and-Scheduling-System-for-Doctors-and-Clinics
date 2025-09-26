@@ -3,14 +3,9 @@ import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
-import { AppointmentsSectionComponent } from './component/appointments-section.component/appointments-section.component';
-import { DoctorsSectionComponent } from './component/doctors-section.component/doctors-section.component';
-import { SchedulesSectionComponent } from './component/schedules-section.component/schedules-section.component';
-import { SettingsSectionComponent } from './component/settings-section.component/settings-section.component';
-
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
-import { Route, Router, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AppRoutes } from '../../../config/app-routes.enum';
 import { ClinicProfileResponse } from '../models/ClinicProfileResponseDto';
 import { ClinicProfileService } from '../services/clinic-profile.service';
@@ -41,14 +36,23 @@ export class ClinicDashboardComponent {
   ) {
 
   }
+
   ngOnInit() {
     this.clinicProfileService.GetClinicProfile().subscribe(
       {
         next: (profile) => {
           console.log(profile)
           if (profile)
-            this.clinicProfile = profile
-          this.loading = false
+            this.loading = false
+          this.clinicProfileService.setProfile(profile);
+          this.clinicProfileService.getProfile().subscribe(
+            {
+              next: (profile) => {
+                if (profile)
+                  this.clinicProfile = profile;
+              }
+            }
+          );
         },
         error: (err) => {
           this.router.navigate([AppRoutes.PROFILE])
@@ -60,9 +64,6 @@ export class ClinicDashboardComponent {
     console.log('called')
     this.clinicProfile = profile;
   }
-
   @ViewChild('clinicTitle', { static: false }) clinicTitle!: ElementRef;
   isTruncated = false;
-
-
 }

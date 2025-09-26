@@ -11,5 +11,9 @@ export class MediaService extends BaseService {
         return `${this.baseUrl}${'/images/defaults/doctor_default_profile_image.jpg'}`
 
     }
+    getDefaultClinicImage(): string {
+
+        return `${this.baseUrl}${'/images/defaults/clinic_default_image.jpg'}`
+    }
 }
 

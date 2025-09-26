@@ -12,6 +12,7 @@ import { ClinicProfileResponse } from '../models/ClinicProfileResponseDto';
 import { CommonModule } from '@angular/common';
 import { ClinicProfileRequest } from '../models/ClinicProfile';
 import { ClinicProfileService } from '../services/clinic-profile.service';
+import { MediaService } from '../../services/media.service';
 
 @Component({
   selector: 'app-clinic-profile',
@@ -32,23 +33,24 @@ import { ClinicProfileService } from '../services/clinic-profile.service';
 export class ClinicProfileComponent implements OnInit, OnChanges {
   clinicForm!: FormGroup;
   isLoading: boolean = false;
-
-  @Input() title: string = 'Enter Data of Your Clinic';
-  @Input() isUpdate: boolean = false;
-  @Input() profile!: ClinicProfileResponse;
-  @Output() UpdatedProfile = new EventEmitter<ClinicProfileResponse>();
+  title: string = 'Enter Data of Your Clinic';
+  isUpdate: boolean = false;
+  profile!: ClinicProfileResponse;
 
   profileImageFile?: File;
   profileImagePreview: string | ArrayBuffer | null = null;
+  profileLoading: boolean = false;
 
   constructor(
     private fb: FormBuilder,
     private clinicService: ClinicProfileService,
     private dialog: MatDialog,
-    private router: Router
+    public mediaService: MediaService
   ) { }
 
   ngOnInit(): void {
+
+
     this.clinicForm = this.fb.group({
       name: ['', Validators.required],
       description: ['', Validators.required],
@@ -64,9 +66,16 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
       })
     });
 
-    if (this.profile) {
-      this.fillForm(this.profile);
-    }
+    this.clinicService.getProfile().subscribe(profile => {
+      if (profile) {
+        this.profile = profile;
+        this.isUpdate = true;
+        this.title = 'Update Your Clinic Data';
+        this.fillForm(profile);
+        this.profileLoading = true;
+      }
+    });
+
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -101,9 +110,7 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
     reader.onload = () => (this.profileImagePreview = reader.result);
     reader.readAsDataURL(this.profileImageFile);
   }
-  private updateProfileImage() {
 
-  }
 
 
   openMapDialog() {
@@ -167,7 +174,8 @@ export class ClinicProfileComponent implements OnInit, OnChanges {
     }
     this.clinicService.createClinicProfile(profile, this.isUpdate).subscribe({
       next: (res: ClinicProfileResponse) => {
-        if (this.isUpdate) this.UpdatedProfile.emit(res);
+        this.clinicService.setProfile(res);
+
       },
       error: (err) => {
         console.error('❌ Error creating clinic', err);

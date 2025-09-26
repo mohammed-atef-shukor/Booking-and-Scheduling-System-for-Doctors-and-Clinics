@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { AuthInterceptor } from './interceptors/auth.interceptor';
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 export const appConfig: ApplicationConfig = {
   providers: [provideHttpClient(withInterceptorsFromDi()), {
@@ -13,7 +14,7 @@ export const appConfig: ApplicationConfig = {
   },
   provideZoneChangeDetection({ eventCoalescing: true }),
   provideRouter(routes),
-  { provide: 'NG0913_DISABLE', useValue: true }// also apperar
-
+  { provide: 'NG0913_DISABLE', useValue: true },
+  provideNativeDateAdapter()
   ]
 };

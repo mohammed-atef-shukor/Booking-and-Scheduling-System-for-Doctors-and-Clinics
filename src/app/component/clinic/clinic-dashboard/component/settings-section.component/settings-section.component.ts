@@ -9,11 +9,10 @@ import { ClinicProfileResponse } from '../../../models/ClinicProfileResponseDto'
   standalone: true,
   imports: [CommonModule, MatCardModule, ClinicProfileComponent],
   template: `
-    <app-clinic-profile title="Update Data of Your Clinic" [profile]='clinicProfile' [isUpdate]="true" (UpdatedProfile)="UpdatedProfile.emit($event)">
+    <app-clinic-profile >
     </app-clinic-profile>
   `
 })
 export class SettingsSectionComponent {
-  @Input() clinicProfile!: ClinicProfileResponse;
-  @Output() UpdatedProfile = new EventEmitter<ClinicProfileResponse>();
+
 }

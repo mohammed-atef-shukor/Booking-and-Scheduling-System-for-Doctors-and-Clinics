@@ -7,11 +7,12 @@
     <h5 class="mt-4 mb-3 text-secondary fw-semibold text-center">clinic logo</h5>
    <div class="text-center mb-5">
   <input type="file" accept="image/*" hidden #fileInput (change)="onFileSelected($event)" />
+     @if(profileLoading){
 
   <div class="position-relative d-inline-block">
     <!-- Profile Image -->
     <img
-      [src]="profileImagePreview || 'https://eminently-major-mastodon.ngrok-free.app/' + profile.profileImagePath"
+      [src]=" profileImagePreview || mediaService.getUrlMedia(profile.profileImagePath) ||mediaService.getDefaultClinicImage()"
       alt="Profile Preview"
       class="img-fluid rounded-circle shadow"
       style="height: 200px; width: 200px; object-fit: cover;"
@@ -26,7 +27,7 @@
       <mat-icon>photo_camera</mat-icon>
     </button>
   </div>
-
+     }
 </div>
     }
 

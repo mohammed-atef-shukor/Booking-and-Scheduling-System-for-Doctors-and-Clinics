@@ -16,6 +16,7 @@ export class BaseService {
     UserInfo: '/api/identity/manage/info',
     GetDoctors: '/api/clinic-doctors',
     appointments: '/api/appointments/doctor',
+    schedules: '/api/schedules/',
   };
 
   protected readonly baseUrl = environment.apiBaseUrl;
