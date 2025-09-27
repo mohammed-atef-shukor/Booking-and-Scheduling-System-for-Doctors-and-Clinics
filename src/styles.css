@@ -9,3 +9,69 @@ body {
     margin: 0;
     font-family: Roboto, "Helvetica Neue", sans-serif;
 }
+
+
+/* styles.scss */
+.success-snackbar {
+    background-color: #2ecc71 !important;
+    /* Green */
+    color: #fff !important;
+    border-radius: 8px !important;
+    font-weight: 500;
+}
+
+.error-snackbar {
+    background-color: #d32f2f !important;
+    /* Red */
+    color: #fff !important;
+    border-radius: 8px !important;
+    font-weight: 500;
+}
+
+/* Style for snackbar action button */
+.mat-mdc-snack-bar-container .mat-mdc-button {
+    color: #000000 !important;
+    /*Defaulttextcolor(white)*/
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    border-radius: 6px;
+    padding: 4px 10px;
+
+}
+
+/* Hover effect */
+.mat-mdc-snack-bar-container .mat-mdc-button:hover {
+    background-color: rgb(17, 16, 16) !important;
+    /* Light overlay */
+    color: rgb(244, 230, 230) !important;
+    /* Slightly lighter text */
+}
+
+/* Keep action button same on hover */
+.mat-mdc-snack-bar-container .mat-mdc-button,
+.mat-mdc-snack-bar-container .mat-mdc-button:hover,
+.mat-mdc-snack-bar-container .mat-mdc-button:focus {
+    color: #000000 !important;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 4px 10px;
+    background-color: transparent !important;
+    /* no hover background */
+}
+
+/* Default action button */
+.mat-mdc-snack-bar-container .mat-mdc-button {
+    color: #000000 !important;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 4px 10px;
+    background-color: transparent !important;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Hover effect → black background */
+.mat-mdc-snack-bar-container .mat-mdc-button:hover {
+    background-color: #2ecc71 !important;
+    color: #ffffff !important;
+    /* white text on black for contrast */
+}

@@ -193,23 +193,7 @@ interface Doctor extends DataOfDoctorResponse {
     --text-color: #1a3c34;
     --muted-color: #6c757d;
   }
-
-  /* Other existing styles omitted for brevity */
-
-  /* Add custom styles for snackbar */
-  :host ::ng-deep .success-snackbar {
-    background-color: red !important; /* White background */
-    color: #1a3c34 !important; /* Dark text for readability */
-    border: 1px solid #2ecc71; /* Optional: Green border for success */
-    border-radius: 8px;
-  }
-
-  :host ::ng-deep .error-snackbar {
-    background-color: #ffffff !important; /* White background */
-    color: #1a3c34 !important; /* Dark text for readability */
-    border: 1px solid #d32f2f; /* Optional: Red border for error */
-    border-radius: 8px;
-  }
+ 
 
   /* Rest of the existing styles */
   .schedules-container {
@@ -629,9 +613,9 @@ export class SchedulesSectionComponent implements OnInit {
         doctor.isLoading = false;
       },
       error: (error: any) => {
-        console.error('Full error response:', error); // Log full error for debugging (e.g., 400 details)
+        console.error('Failed to add schedule'); // Log full error for debugging (e.g., 400 details)
         const errorMessage = error.error?.message || error.message || 'Failed to add schedule (check console for details)';
-        this.snackBar.open(`Error: ${errorMessage}`, 'Close', {
+        this.snackBar.open(`Failed to add schedule`, 'Close', {
           duration: 4000,
           panelClass: ['error-snackbar'],
           horizontalPosition: 'center',
