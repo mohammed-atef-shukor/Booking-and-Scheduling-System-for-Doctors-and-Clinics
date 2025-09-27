@@ -104,7 +104,7 @@ interface Doctor extends DataOfDoctorResponse {
                       (ngModelChange)="validateTimes(doctor)"
                     />
                     <mat-icon matPrefix class="time-icon">access_time</mat-icon>
-                    <mat-hint>HH:MM (5-min intervals)</mat-hint>
+                    <mat-hint>HH:MM   </mat-hint>
                     <mat-error *ngIf="scheduleForm.controls['start']?.hasError('required')">
                       Start time is required
                     </mat-error>
@@ -122,7 +122,7 @@ interface Doctor extends DataOfDoctorResponse {
                       (ngModelChange)="validateTimes(doctor)"
                     />
                     <mat-icon matPrefix class="time-icon">access_time</mat-icon>
-                    <mat-hint>HH:MM (5-min intervals)</mat-hint>
+                    <mat-hint>HH:MM  </mat-hint>
                     <mat-error *ngIf="scheduleForm.controls['end']?.hasError('required')">
                       End time is required
                     </mat-error>
