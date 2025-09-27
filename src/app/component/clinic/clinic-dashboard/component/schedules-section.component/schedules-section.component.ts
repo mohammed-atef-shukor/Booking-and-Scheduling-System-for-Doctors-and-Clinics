@@ -17,7 +17,6 @@ import { Schedule, ScheduleItem } from '../models/schedule.model';
 import { DoctorsViewService } from '../../../services/doctors-view.srevises';
 
 interface Doctor extends DataOfDoctorResponse {
-  available: boolean;
   schedule: Schedule;
   existingSchedules: ScheduleItem[];
   isExpanded: boolean;
@@ -62,9 +61,6 @@ interface Doctor extends DataOfDoctorResponse {
               <mat-expansion-panel-header>
                 <mat-panel-title>
                   <strong class="mat-body-1">{{ doctor.name }}</strong>
-                  <span class="badge" [ngClass]="doctor.available ? 'bg-success' : 'bg-warning'">
-                    {{ doctor.available ? 'Available' : 'Busy' }}
-                  </span>
                 </mat-panel-title>
               </mat-expansion-panel-header>
          
