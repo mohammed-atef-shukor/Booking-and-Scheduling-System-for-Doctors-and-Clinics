@@ -24,8 +24,10 @@ export class AppointmentService extends BaseService {
             params: { appointmentStatus }
         });
     }
-    private apiUrl = 'http://localhost:3000/appointments'; // your backend API
-    updateAppointmentStatus(id: number, status: string): Observable<any> {
-        return this.http.patch(`${this.apiUrl}/${id}`, { status });
-    }
+    // updateAppointmentStatus(appointmentId: string, status: AppointmentStatus): Observable<void> {
+    //     // Note: Since 'status' is not in the current Appointment DTO, this method assumes
+    //     // the API endpoint supports updating the status. Adjust the endpoint if needed.
+    //     return this.http.put<void>(`${this.ENDPOINTS.appointments}/${appointmentId}/status`, { status });
+    // }
+
 }

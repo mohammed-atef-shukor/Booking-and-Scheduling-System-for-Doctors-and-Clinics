@@ -54,6 +54,7 @@ export class DoctorAppointmentsComponent implements OnInit {
   genders = ['Male', 'Female'];
   selectedStatus: AppointmentStatus = 'Upcoming';
   selectedImageFile?: File;
+  activeTab: string = 'appointments';
 
   constructor(
     private appointmentService: AppointmentService,
@@ -149,11 +150,6 @@ export class DoctorAppointmentsComponent implements OnInit {
     this.loadAppointments();
   }
 
-  updateStatus(id: number, status: string): void {
-    this.appointmentService.updateAppointmentStatus(id, status).subscribe(() => {
-      this.loadAppointments();
-    });
-  }
 
   getStatusColor(status: AppointmentStatus): string {
     switch (status) {
