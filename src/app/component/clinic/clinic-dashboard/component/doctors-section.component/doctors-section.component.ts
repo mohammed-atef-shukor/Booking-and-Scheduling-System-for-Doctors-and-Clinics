@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,13 +21,12 @@ import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
     MatIconModule,
   ],
   template: `
-    <div #scrollContainer class="container">
-      
+    <div class="container">
       <!-- Header -->
       <div class="header-toolbar">
         <div class="title">
           <h2>👨‍⚕️ Doctors</h2>
-         </div>
+        </div>
         <button mat-raised-button color="primary" (click)="openAddDoctorDialog()">+ Add Doctor</button>
       </div>
 
@@ -50,6 +49,13 @@ import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
         </mat-card>
       </div>
 
+      <!-- Pagination -->
+      <div class="pagination" *ngIf="totalItems > 0">
+        <button mat-raised-button (click)="previousPage()" [disabled]="!hasPrevious || loading" class="nav-button" aria-label="Previous page">Previous</button>
+        <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+        <button mat-raised-button (click)="nextPage()" [disabled]="!hasNext || loading" class="nav-button" aria-label="Next page">Next</button>
+      </div>
+
       <!-- Spinner -->
       <div class="spinner-container" *ngIf="loading">
         <div class="spinner-border text-primary" role="status">
@@ -57,29 +63,41 @@ import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
         </div>
       </div>
       
+      <!-- No Results -->
+      <div class="no-results" *ngIf="doctors.length === 0 && !loading">
+        <p>No doctors found.</p>
+      </div>
     </div>
   `,
   styles: [`
-    .container { width: 100%; margin: 0px ; padding:0px   height: 100%;  }
+    .container {
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      max-width: 960px;
+    }
 
-   .header-toolbar {
-  position: sticky;   /* stays inside scroll container */
-  top: 0;             /* stick to the top of container */
-  z-index: 10;        /* make sure it stays above cards */
-  background: #fff;   /* prevent text overlap */
-  display: flex;
-  
-  justify-content: space-between;
-  align-items: center;
-  padding:20px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid #e0e0e0;
-  width:100% !important;
-}
+    .header-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e0e0e0;
+    }
 
-
-    .title h2 { margin: 0; }
-    .subtitle { margin: 0; color: #6c757d; font-size: 0.9rem; }
+    .title h2 {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #1a3c34;
+      font-weight: 600;
+    }
 
     .doctor-grid {
       display: grid;
@@ -93,23 +111,121 @@ import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       padding: 16px;
     }
+
     .doctor-card:hover {
       transform: translateY(-4px);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
     }
 
-    .rating { display: flex; align-items: center; gap: 6px; margin: 10px 0; }
-    .doctor-stats { display: flex; justify-content: space-between; font-size: 0.9rem; margin-top: 10px; }
-    .spinner-container { display: flex; justify-content: center; align-items: center; margin: 20px 0; }
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .doctor-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    .text-muted {
+      color: #6c757d;
+      font-size: 0.9rem;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .nav-button {
+      padding: 0.5rem 1.5rem;
+      border-radius: 8px;
+      background: #1976d2;
+      color: white;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    .nav-button:hover:enabled {
+      background: #1565c0;
+      transform: translateY(-2px);
+    }
+
+    .nav-button[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      font-weight: 500;
+      color: #1a3c34;
+    }
+
+    .spinner-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    .spinner-border {
+      width: 3rem;
+      height: 3rem;
+      border: 0.25rem solid #1976d2;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .no-results {
+      text-align: center;
+      color: #6c757d;
+      margin: 2rem 0;
+      font-size: 1.1rem;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .pagination {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+    }
   `]
 })
-export class DoctorsSectionComponent implements AfterViewInit {
-  @ViewChild('scrollContainer', { static: true }) scrollContainer!: ElementRef<HTMLDivElement>;
-
+export class DoctorsSectionComponent implements OnInit {
   doctors: DataOfDoctorResponse[] = [];
   totalItems = 0;
-  pageSize = 10;
+  pageSize = 6;
   currentPage = 1;
+  hasNext = false;
+  hasPrevious = false;
+  totalPages = 0;
   loading = false;
 
   constructor(
@@ -119,31 +235,6 @@ export class DoctorsSectionComponent implements AfterViewInit {
   ) { }
 
   ngOnInit() {
-    this.loadDoctors();
-  }
-
-  ngAfterViewInit() {
-    // Listen to scroll on the container
-    this.scrollContainer.nativeElement.addEventListener('scroll', () => this.onScrollContainer());
-  }
-
-  onScrollContainer() {
-    const container = this.scrollContainer.nativeElement;
-    const threshold = 150;
-    const position = container.scrollTop + container.clientHeight;
-    const height = container.scrollHeight;
-
-    if (position > height - threshold) {
-      this.onScrollDown();
-      console.log('from scroll')
-
-    }
-  }
-
-  onScrollDown() {
-    if (this.loading || this.doctors.length >= this.totalItems) return;
-
-    this.currentPage++;
     this.loadDoctors();
   }
 
@@ -157,16 +248,14 @@ export class DoctorsSectionComponent implements AfterViewInit {
 
         dialogRef.afterClosed().subscribe((result: AddDoctorRequest | undefined) => {
           if (result) {
-            console.log(result)
             this.doctorService.RegisterDoctor(result).subscribe({
               next: () => {
                 this.currentPage = 1;
                 this.doctors = [];
                 this.loadDoctors();
-              }
-
-            })
-
+              },
+              error: (err) => console.error('Failed to register doctor:', err)
+            });
           }
         });
       },
@@ -180,14 +269,32 @@ export class DoctorsSectionComponent implements AfterViewInit {
 
     this.doctorsViewService.getClinicDoctors(query).subscribe({
       next: (response) => {
-        console.log(response)
-        const newDoctors = response.items.map(d => ({ ...d, available: true }));
-        this.doctors = this.currentPage === 1 ? newDoctors : [...this.doctors, ...newDoctors];
+        this.doctors = response.items.map(d => ({ ...d, available: true }));
         this.totalItems = response.totalCount;
+        this.hasNext = response.hasNext;
+        this.hasPrevious = response.hasPrevious;
+        this.totalPages = Math.ceil(this.totalItems / this.pageSize);
         this.loading = false;
       },
-      error: (err) => { console.error(err); this.loading = false; }
+      error: (err) => {
+        console.error('Failed to load doctors:', err);
+        this.loading = false;
+      }
     });
+  }
+
+  nextPage() {
+    if (this.hasNext && !this.loading) {
+      this.currentPage++;
+      this.loadDoctors();
+    }
+  }
+
+  previousPage() {
+    if (this.hasPrevious && !this.loading) {
+      this.currentPage--;
+      this.loadDoctors();
+    }
   }
 
   trackById(index: number, doctor: DataOfDoctorResponse) {
