@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,15 +9,16 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
-import { FormsModule, NgForm } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
+import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { ScheduleService } from '../../services/schedule.service';
+import { DoctorsViewService } from '../../../services/doctors-view.srevises';
 import { DoctorsProfileRequest } from '../../../models/DoctorsProfileRequestDto';
 import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
-import { Schedule, ScheduleItem } from '../models/schedule.model';
-import { DoctorsViewService } from '../../../services/doctors-view.srevises';
+import { ScheduleItem } from '../models/schedule.model';
 
 interface Doctor extends DataOfDoctorResponse {
-  schedule: Schedule;
+  scheduleForm: FormGroup;
   existingSchedules: ScheduleItem[];
   isExpanded: boolean;
   isLoading: boolean;
@@ -37,6 +38,7 @@ interface Doctor extends DataOfDoctorResponse {
     MatProgressSpinnerModule,
     MatDatepickerModule,
     MatIconModule,
+    ReactiveFormsModule,
     FormsModule
   ],
   template: `
@@ -48,8 +50,8 @@ interface Doctor extends DataOfDoctorResponse {
         <mat-form-field appearance="fill" class="search-field">
           <mat-label>Search Doctors</mat-label>
           <mat-icon matPrefix class="search-icon">search</mat-icon>
-          <input matInput [(ngModel)]="searchQuery" (ngModelChange)="onSearch()" placeholder="Search by doctor name...">
-          <mat-icon matSuffix class="clear-icon" *ngIf="searchQuery" (click)="clearSearch()">close</mat-icon>
+          <input matInput [(ngModel)]="searchQuery" (ngModelChange)="searchSubject.next($event)" placeholder="Search by doctor name..." aria-label="Search doctors by name">
+          <mat-icon matSuffix class="clear-icon" *ngIf="searchQuery" (click)="clearSearch()" aria-label="Clear search">close</mat-icon>
           <mat-hint>Filter by name</mat-hint>
         </mat-form-field>
       </div>
@@ -63,8 +65,8 @@ interface Doctor extends DataOfDoctorResponse {
                   <strong class="mat-body-1">{{ doctor.name }}</strong>
                 </mat-panel-title>
               </mat-expansion-panel-header>
-         
-              <form class="schedule-form" #scheduleForm="ngForm" (ngSubmit)="addSchedule(doctor, scheduleForm)">
+
+              <form [formGroup]="doctor.scheduleForm" (ngSubmit)="addSchedule(doctor)" class="schedule-form">
                 <h6 class="mat-subtitle-2">Schedule for {{ doctor.name }}</h6>
                 <div class="form-grid">
                   <mat-form-field appearance="fill" class="form-field">
@@ -72,19 +74,17 @@ interface Doctor extends DataOfDoctorResponse {
                     <input
                       matInput
                       [matDatepicker]="datePicker"
-                      [(ngModel)]="doctor.schedule.date"
-                      name="date"
-                      required
+                      formControlName="date"
                       [min]="today"
-                      (ngModelChange)="loadExistingSchedules(doctor)"
+                      (dateChange)="loadExistingSchedules(doctor)"
                     />
                     <mat-datepicker-toggle matSuffix [for]="datePicker" class="datepicker-toggle"></mat-datepicker-toggle>
-                    <mat-datepicker #datePicker></mat-datepicker>
+                    <mat-datepicker #datePicker  ></mat-datepicker>
                     <mat-hint>Choose a date</mat-hint>
-                    <mat-error *ngIf="scheduleForm.controls['date']?.hasError('required')">
+                    <mat-error *ngIf="doctor.scheduleForm.get('date')?.hasError('required')">
                       Date is required
                     </mat-error>
-                    <mat-error *ngIf="scheduleForm.controls['date']?.hasError('matDatepickerMin')">
+                    <mat-error *ngIf="doctor.scheduleForm.get('date')?.hasError('matDatepickerMin')">
                       Date cannot be in the past
                     </mat-error>
                   </mat-form-field>
@@ -94,14 +94,12 @@ interface Doctor extends DataOfDoctorResponse {
                       matInput
                       type="time"
                       step="300"
-                      [(ngModel)]="doctor.schedule.start"
-                      name="start"
-                      required
-                      (ngModelChange)="validateTimes(doctor)"
+                      formControlName="start"
+                      (change)="doctor.scheduleForm.updateValueAndValidity()"
                     />
                     <mat-icon matPrefix class="time-icon">access_time</mat-icon>
-                    <mat-hint>HH:MM   </mat-hint>
-                    <mat-error *ngIf="scheduleForm.controls['start']?.hasError('required')">
+                    <mat-hint>HH:MM</mat-hint>
+                    <mat-error *ngIf="doctor.scheduleForm.get('start')?.hasError('required')">
                       Start time is required
                     </mat-error>
                   </mat-form-field>
@@ -111,21 +109,18 @@ interface Doctor extends DataOfDoctorResponse {
                       matInput
                       type="time"
                       step="300"
-                      [(ngModel)]="doctor.schedule.end"
-                      name="end"
-                      required
-                      [class.is-invalid]="doctor.schedule.isTooShort || doctor.schedule.isOverlap"
-                      (ngModelChange)="validateTimes(doctor)"
+                      formControlName="end"
+                      [class.is-invalid]="doctor.scheduleForm.get('end')?.hasError('tooShort') || doctor.scheduleForm.get('end')?.hasError('overlap')"
                     />
                     <mat-icon matPrefix class="time-icon">access_time</mat-icon>
-                    <mat-hint>HH:MM  </mat-hint>
-                    <mat-error *ngIf="scheduleForm.controls['end']?.hasError('required')">
+                    <mat-hint>HH:MM</mat-hint>
+                    <mat-error *ngIf="doctor.scheduleForm.get('end')?.hasError('required')">
                       End time is required
                     </mat-error>
-                    <mat-error *ngIf="doctor.schedule.isTooShort">
+                    <mat-error *ngIf="doctor.scheduleForm.get('end')?.hasError('tooShort')">
                       End time must be at least 15 minutes after start
                     </mat-error>
-                    <mat-error *ngIf="doctor.schedule.isOverlap">
+                    <mat-error *ngIf="doctor.scheduleForm.get('end')?.hasError('overlap')">
                       Time overlaps with an existing schedule
                     </mat-error>
                   </mat-form-field>
@@ -135,28 +130,29 @@ interface Doctor extends DataOfDoctorResponse {
                     mat-raised-button
                     color="primary"
                     type="submit"
-                    [disabled]="!scheduleForm.valid || doctor.schedule.isTooShort || doctor.schedule.isOverlap || doctor.isLoading"
+                    [disabled]="doctor.scheduleForm.invalid || doctor.isLoading"
                     class="submit-button"
+                    aria-label="Add schedule for {{ doctor.name }}"
                   >
-                     <span  >Add Schedule</span>
+                    <span>Add Schedule</span>
                   </button>
                 </div>
               </form>
               <div class="existing-schedules" *ngIf="doctor.existingSchedules?.length">
-                <h6 class="mat-subtitle-2">Existing Schedules on {{ doctor.schedule.date | date: 'mediumDate' }}</h6>
+                <h6 class="mat-subtitle-2">Existing Schedules on {{ doctor.scheduleForm.get('date')?.value | date: 'mediumDate' }}</h6>
                 <ul>
                   @for (sch of doctor.existingSchedules; track sch.id) {
                     <li>
                       {{ sch.startTime | slice:0:5 }} - {{ sch.endTime | slice:0:5 }}
-                      <span class="badge" [ngClass]="sch.isFree ? 'bg-success' : 'bg-warning'">
+                      <span class="badge" [ngClass]="sch.isFree ? 'bg-success' : 'bg-warning'" role="status" [attr.aria-label]="sch.isFree ? 'Free slot' : 'Busy slot'">
                         {{ sch.isFree ? 'Free' : 'Busy' }}
                       </span>
                     </li>
                   }
                 </ul>
               </div>
-              <div class="existing-schedules" *ngIf="doctor.existingSchedules && !doctor.existingSchedules.length && doctor.schedule.date">
-                <p class="no-schedules">No existing schedules on {{ doctor.schedule.date | date: 'mediumDate' }}.</p>
+              <div class="existing-schedules" *ngIf="doctor.existingSchedules && !doctor.existingSchedules.length && doctor.scheduleForm.get('date')?.value">
+                <p class="no-schedules">No existing schedules on {{ doctor.scheduleForm.get('date')?.value | date: 'mediumDate' }}.</p>
               </div>
             </mat-expansion-panel>
           }
@@ -167,332 +163,322 @@ interface Doctor extends DataOfDoctorResponse {
       </mat-card>
 
       <div class="pagination" *ngIf="totalItems > 0">
-        <button mat-raised-button (click)="previousPage()" [disabled]="!hasPrevious || loading" class="nav-button">Previous</button>
+        <button mat-raised-button (click)="previousPage()" [disabled]="!hasPrevious || loading" class="nav-button" aria-label="Previous page">Previous</button>
         <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
-        <button mat-raised-button (click)="nextPage()" [disabled]="!hasNext || loading" class="nav-button">Next</button>
+        <button mat-raised-button (click)="nextPage()" [disabled]="!hasNext || loading" class="nav-button" aria-label="Next page">Next</button>
       </div>
 
       <div class="loading-container" *ngIf="loading">
-        <mat-spinner diameter="50"></mat-spinner>
+        <mat-spinner diameter="50" aria-label="Loading doctors"></mat-spinner>
         <p>Loading doctors...</p>
       </div>
     </section>
   `,
   styles: [
     `
-  /* Existing styles remain unchanged */
-  :host {
-    --primary-color: #1976d2;
-    --accent-color: #2ecc71;
-    --error-color: #d32f2f;
-    --background-color: #f8fafc;
-    --text-color: #1a3c34;
-    --muted-color: #6c757d;
-  }
- 
-
-  /* Rest of the existing styles */
-  .schedules-container {
-    padding: 2rem;
-    max-width: 960px;
-    margin: 0 auto;
-    animation: fadeIn 0.5s ease-in;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .mat-headline-5 {
-    margin-bottom: 0.5rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--text-color);
-    font-weight: 600;
-  }
-
-  .text-muted {
-    color: var(--muted-color);
-    margin-bottom: 1.5rem;
-    font-size: 1rem;
-  }
-
-  .search-container {
-    position: relative;
-    margin-bottom: 2rem;
-  }
-
-  .search-field {
-    width: 100%;
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  .search-field:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
-  }
-
-  .search-field .mat-form-field-wrapper {
-    padding: 0.5rem;
-  }
-
-  .search-icon {
-    color: var(--muted-color);
-    margin-right: 0.5rem;
-  }
-
-  .clear-icon {
-    cursor: pointer;
-    color: var(--muted-color);
-    transition: color 0.2s ease;
-  }
-
-  .clear-icon:hover {
-    color: var(--error-color);
-  }
-
-  .schedules-card {
-    padding: 1.5rem;
-    border-radius: 16px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-    background: var(--background-color);
-  }
-
-  .expansion-panel {
-    margin-bottom: 1rem;
-    border-radius: 12px;
-    background: #ffffff;
-    transition: all 0.3s ease;
-  }
-
-  .mat-expansion-panel-header {
-    padding: 0 1.5rem;
-    border-radius: 12px;
-    transition: background-color 0.2s ease;
-  }
-
-  .mat-expansion-panel-header:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-  }
-
-  .mat-panel-title {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    font-weight: 500;
-  }
-
-  .badge {
-    padding: 0.5rem 1rem;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    transition: transform 0.2s ease;
-  }
-
-  .badge:hover {
-    transform: scale(1.05);
-  }
-
-  .bg-success {
-    background-color: var(--accent-color) !important;
-    color: white;
-  }
-
-  .bg-warning {
-    background-color: #f1c40f !important;
-    color: black;
-  }
-
-  .requests {
-    margin: 0.5rem 0 1rem;
-  }
-
-  .schedule-form {
-    margin-top: 1rem;
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .form-field {
-    background: #ffffff;
-    border-radius: 8px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-
-  .form-field:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  }
-
-  .form-field .mat-form-field-wrapper {
-    padding: 0.5rem;
-  }
-
-  .time-icon {
-    color: var(--muted-color);
-    margin-right: 0.5rem;
-  }
-
-  .datepicker-toggle {
-    color: var(--primary-color);
-  }
-
-  .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .submit-button {
-    padding: 0.75rem 2.5rem;
-    border-radius: 10px;
-    background: var(--primary-color);
-    color: white;
-    font-weight: 500;
-    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
-  }
-
-  .submit-button:hover:enabled {
-    background: #1565c0;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  }
-
-  .submit-button[disabled] {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  .is-invalid {
-    border: 2px solid var(--error-color);
-  }
-
-  mat-spinner {
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: 0.5rem;
-  }
-
-  .existing-schedules {
-    margin-top: 1.5rem;
-    padding: 1rem;
-    background: #f5f5f5;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  }
-
-  .existing-schedules ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .existing-schedules li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.75rem 0;
-    border-bottom: 1px solid #ddd;
-  }
-
-  .existing-schedules li:last-child {
-    border-bottom: none;
-  }
-
-  .existing-schedules .badge {
-    margin-left: auto;
-  }
-
-  .no-schedules {
-    color: var(--muted-color);
-    text-align: center;
-    margin: 0;
-  }
-
-  .pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 2rem;
-  }
-
-  .nav-button {
-    padding: 0.5rem 1.5rem;
-    border-radius: 8px;
-    background: var(--primary-color);
-    color: white;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-  }
-
-  .nav-button:hover:enabled {
-    background: #1565c0;
-    transform: translateY(-2px);
-  }
-
-  .nav-button[disabled] {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  .page-info {
-    font-weight: 500;
-    color: var(--text-color);
-  }
-
-  .loading-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 2rem;
-  }
-
-  .no-results {
-    text-align: center;
-    color: var(--muted-color);
-    margin: 2rem 0;
-    font-size: 1.1rem;
-  }
-
-  @media (max-width: 768px) {
-    .form-grid {
-      grid-template-columns: 1fr;
+    :host {
+      --primary-color: #1976d2;
+      --accent-color: #2ecc71;
+      --error-color: #d32f2f;
+      --background-color: #f8fafc;
+      --text-color: #1a3c34;
+      --muted-color: #6c757d;
     }
 
     .schedules-container {
+      padding: 2rem;
+      max-width: 960px;
+      margin: 0 auto;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mat-headline-5 {
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-color);
+      font-weight: 600;
+    }
+
+    .text-muted {
+      color: var(--muted-color);
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+    }
+
+    .search-container {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .search-field {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .search-field:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .search-field .mat-form-field-wrapper {
+      padding: 0.5rem;
+    }
+
+    .search-icon {
+      color: var(--muted-color);
+      margin-right: 0.5rem;
+    }
+
+    .clear-icon {
+      cursor: pointer;
+      color: var(--muted-color);
+      transition: color 0.2s ease;
+    }
+
+    .clear-icon:hover {
+      color: var(--error-color);
+    }
+
+    .schedules-card {
+      padding: 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      background: var(--background-color);
+    }
+
+    .expansion-panel {
+      margin-bottom: 1rem;
+      border-radius: 12px;
+      background: #ffffff;
+      transition: all 0.3s ease;
+    }
+
+    .mat-expansion-panel-header {
+      padding: 0 1.5rem;
+      border-radius: 12px;
+      transition: background-color 0.2s ease;
+    }
+
+    .mat-expansion-panel-header:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    .mat-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-weight: 500;
+    }
+
+    .badge {
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: transform 0.2s ease;
+    }
+
+    .badge:hover {
+      transform: scale(1.05);
+    }
+
+    .bg-success {
+      background-color: var(--accent-color) !important;
+      color: white;
+    }
+
+    .bg-warning {
+      background-color: #f1c40f !important;
+      color: black;
+    }
+
+    .schedule-form {
+      margin-top: 1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-field {
+      background: #ffffff;
+      border-radius: 8px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-field:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-field .mat-form-field-wrapper {
+      padding: 0.5rem;
+    }
+
+    .time-icon {
+      color: var(--muted-color);
+      margin-right: 0.5rem;
+    }
+
+    .datepicker-toggle {
+      color: var(--primary-color);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .submit-button {
+      padding: 0.75rem 2.5rem;
+      border-radius: 10px;
+      background: var(--primary-color);
+      color: white;
+      font-weight: 500;
+      transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .submit-button:hover:enabled {
+      background: #1565c0;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .submit-button[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .is-invalid {
+      border: 2px solid var(--error-color);
+    }
+
+    mat-spinner {
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 0.5rem;
+    }
+
+    .existing-schedules {
+      margin-top: 1.5rem;
       padding: 1rem;
+      background: #f5f5f5;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .existing-schedules ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .existing-schedules li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .existing-schedules li:last-child {
+      border-bottom: none;
+    }
+
+    .existing-schedules .badge {
+      margin-left: auto;
+    }
+
+    .no-schedules {
+      color: var(--muted-color);
+      text-align: center;
+      margin: 0;
     }
 
     .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .nav-button {
+      padding: 0.5rem 1.5rem;
+      border-radius: 8px;
+      background: var(--primary-color);
+      color: white;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    .nav-button:hover:enabled {
+      background: #1565c0;
+      transform: translateY(-2px);
+    }
+
+    .nav-button[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      font-weight: 500;
+      color: var(--text-color);
+    }
+
+    .loading-container {
+      display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      align-items: center;
+      margin-top: 2rem;
     }
 
-    .search-field,
-    .form-field {
-      margin-bottom: 1rem;
+    .no-results {
+      text-align: center;
+      color: var(--muted-color);
+      margin: 2rem 0;
+      font-size: 1.1rem;
     }
-  }
-  `
+
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .schedules-container {
+        padding: 1rem;
+      }
+
+      .pagination {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .search-field,
+      .form-field {
+        margin-bottom: 1rem;
+      }
+    }
+    `
   ]
-
 })
-export class SchedulesSectionComponent implements OnInit {
-
+export class SchedulesSectionComponent implements OnInit, OnDestroy {
   today: Date = new Date();
-
   doctors: Doctor[] = [];
   totalItems = 0;
   pageSize = 10;
@@ -502,10 +488,12 @@ export class SchedulesSectionComponent implements OnInit {
   totalPages = 0;
   loading = false;
   searchQuery = '';
-
-  @ViewChild('scheduleForm') scheduleForm!: NgForm; // Inject the form reference
+  private destroy$ = new Subject<void>();
+  public searchSubject = new Subject<string>();
+  private scheduleCache: { [key: string]: ScheduleItem[] } = {};
 
   constructor(
+    private fb: FormBuilder,
     private scheduleService: ScheduleService,
     private snackBar: MatSnackBar,
     private doctorsViewService: DoctorsViewService
@@ -513,72 +501,82 @@ export class SchedulesSectionComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadDoctors();
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      this.currentPage = 1;
+      this.loadDoctors();
+    });
   }
 
-  private initSchedule(): Schedule {
-    const now = new Date();
-    const start = this.formatTime(now);
-    const end = this.formatTime(new Date(now.getTime() + 60 * 60 * 1000)); // 1 hour later
-    return { date: now, start, end, isTooShort: false, isOverlap: false };
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
-  private formatTime(date: Date): string {
-    const minutes = Math.round(date.getMinutes() / 5) * 5;
-    const hours = date.getHours();
-    const adjustedHours = Math.floor(hours + minutes / 60);
-    const adjustedMinutes = minutes % 60;
-    return `${adjustedHours.toString().padStart(2, '0')}:${adjustedMinutes.toString().padStart(2, '0')}`;
+  private initScheduleForm(): FormGroup {
+    return this.fb.group({
+      date: [new Date(), [Validators.required]],
+      start: ['', [Validators.required]],
+      end: ['', [Validators.required, this.timeValidator.bind(this)]]
+    });
   }
 
-  // Utility function to format date as MM/DD/YYYY
+  private timeValidator(control: any): { [key: string]: boolean } | null {
+    const form = control.parent as FormGroup;
+    if (!form) return null;
+
+    const date = form.get('date')?.value;
+    const start = form.get('start')?.value;
+    const end = control.value;
+
+    if (!date || !start || !end) return null;
+
+    // Parse times using native Date
+    const [startHours, startMinutes] = start.split(':').map(Number);
+    const [endHours, endMinutes] = end.split(':').map(Number);
+    const startDateTime = new Date(date);
+    startDateTime.setHours(startHours, startMinutes, 0, 0);
+    const endDateTime = new Date(date);
+    endDateTime.setHours(endHours, endMinutes, 0, 0);
+
+    const doctor = this.doctors.find(d => d.scheduleForm === form);
+
+    // Check minimum duration (15 minutes)
+    if (endDateTime.getTime() <= startDateTime.getTime() + 15 * 60 * 1000) {
+      return { tooShort: true };
+    }
+
+    // Check for overlaps with existing schedules
+    if (doctor?.existingSchedules?.length) {
+      const hasOverlap = doctor.existingSchedules.some(sch => {
+        const [schStartHours, schStartMinutes] = sch.startTime.split(':').map(Number);
+        const [schEndHours, schEndMinutes] = sch.endTime.split(':').map(Number);
+        const schStart = new Date(date);
+        schStart.setHours(schStartHours, schStartMinutes, 0, 0);
+        const schEnd = new Date(date);
+        schEnd.setHours(schEndHours, schEndMinutes, 0, 0);
+        return startDateTime < schEnd && endDateTime > schStart;
+      });
+      if (hasOverlap) {
+        return { overlap: true };
+      }
+    }
+
+    return null;
+  }
+
   private formatDate(date: Date): string {
-    const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Months are 0-based
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const day = date.getDate().toString().padStart(2, '0');
     const year = date.getFullYear();
     return `${month}/${day}/${year}`;
   }
 
-  validateTimes(doctor: Doctor): void {
-    console.log('from validation')
-    const { start, end } = doctor.schedule;
-    if (doctor.existingSchedules.length == 0) {
-      doctor.schedule.isTooShort = false;
-      doctor.schedule.isOverlap = false;
-      return;
-    }
-    doctor.schedule.isTooShort = false;
-    doctor.schedule.isOverlap = false;
-
-    if (start && end) {
-      const startTime = new Date(`1970-01-01T${start}:00Z`);
-      const endTime = new Date(`1970-01-01T${end}:00Z`);
-
-      if (endTime.getTime() <= startTime.getTime() + 15 * 60 * 1000) {
-        doctor.schedule.isTooShort = true;
-        return;
-      }
-
-      for (const sch of doctor.existingSchedules || []) {
-        const schStartStr = sch.startTime.endsWith('Z') ? sch.startTime : `${sch.startTime}Z`;
-        const schEndStr = sch.endTime.endsWith('Z') ? sch.endTime : `${sch.endTime}Z`;
-        const schStart = new Date(`1970-01-01T${schStartStr}`);
-        const schEnd = new Date(`1970-01-01T${schEndStr}`);
-
-        if (startTime < schEnd && endTime > schStart) {
-          doctor.schedule.isOverlap = true;
-          break;
-        }
-      }
-    }
-    console.log('Validation:', { isTooShort: doctor.schedule.isTooShort, isOverlap: doctor.schedule.isOverlap, valid: this.scheduleForm?.valid });
-  }
-
-  addSchedule(doctor: Doctor, form: NgForm): void {
-    doctor.isLoading = true;
-    const { date, start, end } = doctor.schedule;
-    console.log('Adding schedule:', { doctorId: doctor.id, date, start, end, formValid: form.valid, isTooShort: doctor.schedule.isTooShort, isOverlap: doctor.schedule.isOverlap });
-    if (!form.valid || doctor.schedule.isTooShort || doctor.schedule.isOverlap) {
-      doctor.isLoading = false;
+  addSchedule(doctor: Doctor): void {
+    if (doctor.scheduleForm.invalid || doctor.isLoading) {
       this.snackBar.open('Please correct the form errors', 'Close', {
         duration: 4000,
         panelClass: ['error-snackbar'],
@@ -588,65 +586,79 @@ export class SchedulesSectionComponent implements OnInit {
       return;
     }
 
-    const dateString = this.formatDate(date); // Use MM/DD/YYYY format
-    this.scheduleService.createSchedule(doctor.id, dateString, start, end).subscribe({
-      next: (response: ScheduleItem[]) => {
-        console.log('Schedule created successfully:', response); // Log the array response
-        doctor.existingSchedules = response.sort((a, b) => a.startTime.localeCompare(b.startTime));
-        this.validateTimes(doctor); // Re-validate after updating schedules
-        this.snackBar.open(`Schedule added for ${doctor.name}. Clear form?`, 'Clear', {
-          duration: 5000,
-          panelClass: ['success-snackbar'],
-          horizontalPosition: 'center',
-          verticalPosition: 'top'
-        }).onAction().subscribe(() => {
-          doctor.schedule.start = '';
-          doctor.schedule.end = '';
-          doctor.schedule.isTooShort = false;
-          doctor.schedule.isOverlap = false;
-          form.resetForm(doctor.schedule);
-        });
-        doctor.isLoading = false;
-      },
-      error: (error: any) => {
-        console.error('Failed to add schedule'); // Log full error for debugging (e.g., 400 details)
-        const errorMessage = error.error?.message || error.message || 'Failed to add schedule (check console for details)';
-        this.snackBar.open(`Failed to add schedule`, 'Close', {
-          duration: 4000,
-          panelClass: ['error-snackbar'],
-          horizontalPosition: 'center',
-          verticalPosition: 'top'
-        });
-        doctor.isLoading = false;
-      }
-    });
+    doctor.isLoading = true;
+    const { date, start, end } = doctor.scheduleForm.value;
+    const dateString = this.formatDate(date);
+
+    this.scheduleService.createSchedule(doctor.id, dateString, start, end)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: ScheduleItem[]) => {
+          doctor.existingSchedules = response.sort((a, b) => a.startTime.localeCompare(b.startTime));
+          this.scheduleCache[`${doctor.id}_${dateString}`] = doctor.existingSchedules;
+          const previousValues = { ...doctor.scheduleForm.value };
+          doctor.scheduleForm.reset({ date: new Date(), start: '', end: '' });
+          this.snackBar.open(`Schedule added for ${doctor.name}.`, 'CLOSE', {
+            duration: 5000,
+            panelClass: ['success-snackbar'],
+            horizontalPosition: 'center',
+            verticalPosition: 'top'
+          }).onAction().subscribe(() => {
+            doctor.scheduleForm.patchValue(previousValues);
+            doctor.scheduleForm.updateValueAndValidity();
+          });
+          doctor.isLoading = false;
+        },
+        error: (error: any) => {
+          const errorMessage = error.status === 400 && error.error?.message
+            ? error.error.message
+            : 'Failed to add schedule';
+          this.snackBar.open(errorMessage, 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar'],
+            horizontalPosition: 'center',
+            verticalPosition: 'top'
+          });
+          doctor.isLoading = false;
+        }
+      });
   }
 
   loadExistingSchedules(doctor: Doctor): void {
-    if (!doctor.schedule.date) return;
+    const date = doctor.scheduleForm.get('date')?.value;
+    if (!date) return;
 
-    const dateString = this.formatDate(doctor.schedule.date); // Use MM/DD/YYYY format
-    doctor.isLoading = true; // Show loading state
-    this.scheduleService.getSchedules(doctor.id, dateString).subscribe({
-      next: (schedules: ScheduleItem[]) => {
-        if (schedules) {
+    const dateString = this.formatDate(date);
+    const cacheKey = `${doctor.id}_${dateString}`;
+
+    if (this.scheduleCache[cacheKey]) {
+      doctor.existingSchedules = this.scheduleCache[cacheKey];
+      doctor.isLoading = false;
+      doctor.scheduleForm.updateValueAndValidity();
+      return;
+    }
+
+    doctor.isLoading = true;
+    this.scheduleService.getSchedules(doctor.id, dateString)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (schedules: ScheduleItem[]) => {
           doctor.existingSchedules = schedules.sort((a, b) => a.startTime.localeCompare(b.startTime));
+          this.scheduleCache[cacheKey] = doctor.existingSchedules;
+          doctor.isLoading = false;
+          doctor.scheduleForm.updateValueAndValidity();
+        },
+        error: (err) => {
+          console.error('Failed to load schedules:', err);
+          this.snackBar.open('Failed to load schedules.', 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar'],
+            horizontalPosition: 'center',
+            verticalPosition: 'top'
+          });
+          doctor.isLoading = false;
         }
-        doctor.isLoading = false; // Hide loading state
-        this.validateTimes(doctor); // Re-validate after loading schedules
-
-
-      },
-      error: (err) => {
-
-        console.error(err);
-        this.snackBar.open('Failed to load existing schedules. Please try again.', 'Close', {
-          duration: 4000,
-          panelClass: ['error-snackbar']
-        });
-        doctor.isLoading = false; // Hide loading state on error
-      }
-    });
+      });
   }
 
   loadDoctors() {
@@ -657,37 +669,39 @@ export class SchedulesSectionComponent implements OnInit {
       QueryParameter: this.searchQuery || undefined
     };
 
-    this.doctorsViewService.getClinicDoctors(query).subscribe({
-      next: (response) => {
-        const newDoctors = response.items.map(d => ({
-          ...d,
-          available: true,
-          schedule: this.initSchedule(),
-          existingSchedules: [],
-          isExpanded: false,
-          isLoading: false
-        }));
-        this.doctors = newDoctors;
-        this.totalItems = response.totalCount;
-        this.hasNext = response.hasNext;
-        this.hasPrevious = response.hasPrevious;
-        this.totalPages = Math.ceil(this.totalItems / this.pageSize);
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error(err);
-        this.loading = false;
-        this.snackBar.open('Failed to load doctors. Please try again.', 'Close', {
-          duration: 4000,
-          panelClass: ['error-snackbar']
-        });
-      }
-    });
+    this.doctorsViewService.getClinicDoctors(query)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.doctors = response.items.map(d => ({
+            ...d,
+            available: true,
+            scheduleForm: this.initScheduleForm(),
+            existingSchedules: [],
+            isExpanded: false,
+            isLoading: false
+          }));
+          this.totalItems = response.totalCount;
+          this.hasNext = response.hasNext;
+          this.hasPrevious = response.hasPrevious;
+          this.totalPages = Math.ceil(this.totalItems / this.pageSize);
+          this.loading = false;
+        },
+        error: (err) => {
+          console.error('Failed to load doctors:', err);
+          this.snackBar.open('Failed to load doctors.', 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar'],
+            horizontalPosition: 'center',
+            verticalPosition: 'top'
+          });
+          this.loading = false;
+        }
+      });
   }
 
   onSearch() {
-    this.currentPage = 1;
-    this.loadDoctors();
+    this.searchSubject.next(this.searchQuery);
   }
 
   clearSearch() {
