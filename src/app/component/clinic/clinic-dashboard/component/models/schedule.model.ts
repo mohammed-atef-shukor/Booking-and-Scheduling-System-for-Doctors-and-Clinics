@@ -1,8 +1,3 @@
-// src/app/models/schedule.model.ts
-export interface ScheduleResponse {
-    id: string;
-    message: string;
-}
 
 export interface Schedule {
     date: Date;
@@ -10,6 +5,8 @@ export interface Schedule {
     end: string;
     isTooShort: boolean;
     isOverlap: boolean;
+    isFree: boolean;
+
 }
 
 export interface ScheduleItem {
