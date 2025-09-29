@@ -22,6 +22,7 @@ interface Doctor extends DataOfDoctorResponse {
   existingSchedules: ScheduleItem[];
   isExpanded: boolean;
   isLoading: boolean;
+  availableSlots: { start: string; end: string }[];
 }
 
 @Component({
@@ -79,7 +80,7 @@ interface Doctor extends DataOfDoctorResponse {
                       (dateChange)="loadExistingSchedules(doctor)"
                     />
                     <mat-datepicker-toggle matSuffix [for]="datePicker" class="datepicker-toggle"></mat-datepicker-toggle>
-                    <mat-datepicker #datePicker  ></mat-datepicker>
+                    <mat-datepicker #datePicker></mat-datepicker>
                     <mat-hint>Choose a date</mat-hint>
                     <mat-error *ngIf="doctor.scheduleForm.get('date')?.hasError('required')">
                       Date is required
@@ -138,6 +139,25 @@ interface Doctor extends DataOfDoctorResponse {
                   </button>
                 </div>
               </form>
+
+              <div class="suggested-slots" *ngIf="doctor.availableSlots?.length">
+                <h6 class="mat-subtitle-2">Suggested Available Slots on {{ doctor.scheduleForm.get('date')?.value | date: 'mediumDate' }}</h6>
+                <div class="slot-buttons">
+                  @for (slot of doctor.availableSlots; track $index) {
+                    <button
+                      mat-raised-button
+                      color="accent"
+                      (click)="fillFormWithSlot(doctor, slot)"
+                      [disabled]="doctor.isLoading"
+                      class="slot-button"
+                      aria-label="Fill form with slot {{ slot.start }} - {{ slot.end }} for {{ doctor.name }}"
+                    >
+                      {{ slot.start }} - {{ slot.end }}
+                    </button>
+                  }
+                </div>
+              </div>
+
               <div class="existing-schedules" *ngIf="doctor.existingSchedules?.length">
                 <h6 class="mat-subtitle-2">Existing Schedules on {{ doctor.scheduleForm.get('date')?.value | date: 'mediumDate' }}</h6>
                 <ul>
@@ -368,6 +388,39 @@ interface Doctor extends DataOfDoctorResponse {
       border: 2px solid var(--error-color);
     }
 
+    .suggested-slots {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: #e8f0fe;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .slot-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .slot-button {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      background: var(--accent-color);
+      color: white;
+      font-weight: 500;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    .slot-button:hover:enabled {
+      background: #27ae60;
+      transform: translateY(-2px);
+    }
+
+    .slot-button[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     mat-spinner {
       display: inline-block;
       vertical-align: middle;
@@ -473,6 +526,16 @@ interface Doctor extends DataOfDoctorResponse {
       .form-field {
         margin-bottom: 1rem;
       }
+
+      .slot-buttons {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .slot-button {
+        width: 100%;
+        text-align: center;
+      }
     }
     `
   ]
@@ -575,6 +638,51 @@ export class SchedulesSectionComponent implements OnInit, OnDestroy {
     return `${month}/${day}/${year}`;
   }
 
+  private generateAvailableSlots(doctor: Doctor, date: Date): { start: string; end: string }[] {
+    const slots: { start: string; end: string }[] = [];
+    const workingStart = 8 * 60; // 8:00 AM in minutes
+    const workingEnd = 17 * 60; // 5:00 PM in minutes
+    const slotDuration = 30; // 30-minute slots
+    const dateString = this.formatDate(date);
+
+    // Get existing schedules
+    const existingSchedules = doctor.existingSchedules || [];
+
+    // Generate all possible 30-minute slots within working hours
+    for (let startMinutes = workingStart; startMinutes < workingEnd; startMinutes += slotDuration) {
+      const startHours = Math.floor(startMinutes / 60);
+      const startMins = startMinutes % 60;
+      const endMinutes = startMinutes + slotDuration;
+      const endHours = Math.floor(endMinutes / 60);
+      const endMins = endMinutes % 60;
+
+      const startTime = `${startHours.toString().padStart(2, '0')}:${startMins.toString().padStart(2, '0')}`;
+      const endTime = `${endHours.toString().padStart(2, '0')}:${endMins.toString().padStart(2, '0')}`;
+
+      // Check if slot overlaps with existing schedules
+      const slotStart = new Date(date);
+      slotStart.setHours(startHours, startMins, 0, 0);
+      const slotEnd = new Date(date);
+      slotEnd.setHours(endHours, endMins, 0, 0);
+
+      const isOverlap = existingSchedules.some(sch => {
+        const [schStartHours, schStartMinutes] = sch.startTime.split(':').map(Number);
+        const [schEndHours, schEndMinutes] = sch.endTime.split(':').map(Number);
+        const schStart = new Date(date);
+        schStart.setHours(schStartHours, schStartMinutes, 0, 0);
+        const schEnd = new Date(date);
+        schEnd.setHours(schEndHours, schEndMinutes, 0, 0);
+        return slotStart < schEnd && slotEnd > schStart;
+      });
+
+      if (!isOverlap) {
+        slots.push({ start: startTime, end: endTime });
+      }
+    }
+
+    return slots;
+  }
+
   addSchedule(doctor: Doctor): void {
     if (doctor.scheduleForm.invalid || doctor.isLoading) {
       this.snackBar.open('Please correct the form errors', 'Close', {
@@ -596,8 +704,9 @@ export class SchedulesSectionComponent implements OnInit, OnDestroy {
         next: (response: ScheduleItem[]) => {
           doctor.existingSchedules = response.sort((a, b) => a.startTime.localeCompare(b.startTime));
           this.scheduleCache[`${doctor.id}_${dateString}`] = doctor.existingSchedules;
+          doctor.availableSlots = this.generateAvailableSlots(doctor, date);
           const previousValues = { ...doctor.scheduleForm.value };
-          doctor.scheduleForm.reset({ date: new Date(), start: '', end: '' });
+          doctor.scheduleForm.reset({ date: date, start: '', end: '' });
           this.snackBar.open(`Schedule added for ${doctor.name}.`, 'CLOSE', {
             duration: 5000,
             panelClass: ['success-snackbar'],
@@ -624,6 +733,14 @@ export class SchedulesSectionComponent implements OnInit, OnDestroy {
       });
   }
 
+  fillFormWithSlot(doctor: Doctor, slot: { start: string; end: string }): void {
+    doctor.scheduleForm.patchValue({
+      start: slot.start,
+      end: slot.end
+    });
+    doctor.scheduleForm.updateValueAndValidity();
+  }
+
   loadExistingSchedules(doctor: Doctor): void {
     const date = doctor.scheduleForm.get('date')?.value;
     if (!date) return;
@@ -633,6 +750,7 @@ export class SchedulesSectionComponent implements OnInit, OnDestroy {
 
     if (this.scheduleCache[cacheKey]) {
       doctor.existingSchedules = this.scheduleCache[cacheKey];
+      doctor.availableSlots = this.generateAvailableSlots(doctor, date);
       doctor.isLoading = false;
       doctor.scheduleForm.updateValueAndValidity();
       return;
@@ -645,6 +763,7 @@ export class SchedulesSectionComponent implements OnInit, OnDestroy {
         next: (schedules: ScheduleItem[]) => {
           doctor.existingSchedules = schedules.sort((a, b) => a.startTime.localeCompare(b.startTime));
           this.scheduleCache[cacheKey] = doctor.existingSchedules;
+          doctor.availableSlots = this.generateAvailableSlots(doctor, date);
           doctor.isLoading = false;
           doctor.scheduleForm.updateValueAndValidity();
         },
@@ -657,6 +776,7 @@ export class SchedulesSectionComponent implements OnInit, OnDestroy {
             verticalPosition: 'top'
           });
           doctor.isLoading = false;
+          doctor.availableSlots = [];
         }
       });
   }
@@ -678,6 +798,7 @@ export class SchedulesSectionComponent implements OnInit, OnDestroy {
             available: true,
             scheduleForm: this.initScheduleForm(),
             existingSchedules: [],
+            availableSlots: [],
             isExpanded: false,
             isLoading: false
           }));
