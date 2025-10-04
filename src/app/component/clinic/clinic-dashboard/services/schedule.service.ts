@@ -31,6 +31,9 @@ export class ScheduleService extends BaseService {
         return this.http.get<ScheduleItem[]>(`${this.ENDPOINTS.schedules}${doctorId}?date=${date}`);
     }
 
+    deleteSchedules(slotId: string) {
+        return this.http.delete(`${this.ENDPOINTS.schedules}${slotId}`);
 
+    }
 
 }

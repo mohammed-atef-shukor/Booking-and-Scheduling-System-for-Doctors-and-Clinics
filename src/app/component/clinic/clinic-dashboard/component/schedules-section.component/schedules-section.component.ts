@@ -167,6 +167,15 @@ interface Doctor extends DataOfDoctorResponse {
                       <span class="badge" [ngClass]="sch.isFree ? 'bg-success' : 'bg-warning'" role="status" [attr.aria-label]="sch.isFree ? 'Free slot' : 'Busy slot'">
                         {{ sch.isFree ? 'Free' : 'Busy' }}
                       </span>
+                      <button
+                        *ngIf="sch.isFree"
+                        mat-icon-button
+                        color="warn"
+                        (click)="confirmDeleteSchedule(doctor, sch)"
+                        aria-label="Delete schedule {{ sch.startTime | slice:0:5 }} - {{ sch.endTime | slice:0:5 }} for {{ doctor.name }}"
+                      >
+                        <mat-icon>delete</mat-icon>
+                      </button>
                     </li>
                   }
                 </ul>
@@ -457,6 +466,10 @@ interface Doctor extends DataOfDoctorResponse {
       margin-left: auto;
     }
 
+    .existing-schedules button {
+      margin-left: 1rem;
+    }
+
     .no-schedules {
       color: var(--muted-color);
       text-align: center;
@@ -722,6 +735,59 @@ export class SchedulesSectionComponent implements OnInit, OnDestroy {
           const errorMessage = error.status === 400 && error.error?.message
             ? error.error.message
             : 'Failed to add schedule';
+          this.snackBar.open(errorMessage, 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar'],
+            horizontalPosition: 'center',
+            verticalPosition: 'top'
+          });
+          doctor.isLoading = false;
+        }
+      });
+  }
+
+  confirmDeleteSchedule(doctor: Doctor, schedule: ScheduleItem): void {
+    const snackBarRef = this.snackBar.open(
+      `Are you sure you want to delete the schedule from ${schedule.startTime.slice(0, 5)} to ${schedule.endTime.slice(0, 5)} for ${doctor.name}?`,
+      'Delete',
+      {
+        duration: 5000,
+        panelClass: ['confirm-snackbar'],
+        horizontalPosition: 'center',
+        verticalPosition: 'top'
+      }
+    );
+
+    snackBarRef.onAction().pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.deleteSchedule(doctor, schedule);
+    });
+  }
+
+  private deleteSchedule(doctor: Doctor, schedule: ScheduleItem): void {
+    if (!schedule.isFree) return; // Safety check
+    doctor.isLoading = true;
+    this.scheduleService.deleteSchedules(schedule.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          const date = doctor.scheduleForm.get('date')?.value;
+          const dateString = this.formatDate(date);
+          const cacheKey = `${doctor.id}_${dateString}`;
+          doctor.existingSchedules = doctor.existingSchedules.filter(sch => sch.id !== schedule.id);
+          this.scheduleCache[cacheKey] = doctor.existingSchedules;
+          doctor.availableSlots = this.generateAvailableSlots(doctor, date);
+          this.snackBar.open(`Schedule deleted for ${doctor.name}.`, 'Close', {
+            duration: 4000,
+            panelClass: ['success-snackbar'],
+            horizontalPosition: 'center',
+            verticalPosition: 'top'
+          });
+          doctor.isLoading = false;
+        },
+        error: (error: any) => {
+          const errorMessage = error.status === 400 && error.error?.message
+            ? error.error.message
+            : 'Failed to delete schedule';
           this.snackBar.open(errorMessage, 'Close', {
             duration: 4000,
             panelClass: ['error-snackbar'],
