@@ -9,6 +9,7 @@ import { Router, RouterModule } from '@angular/router';
 import { AppRoutes } from '../../../config/app-routes.enum';
 import { ClinicProfileResponse } from '../models/ClinicProfileResponseDto';
 import { ClinicProfileService } from '../services/clinic-profile.service';
+import { AuthService } from '../../services/auth.service';
 
 
 @Component({
@@ -32,7 +33,8 @@ export class ClinicDashboardComponent {
   loading: boolean = true;
   constructor(
     private clinicProfileService: ClinicProfileService,
-    private router: Router
+    private router: Router,
+    public authService: AuthService
   ) {
 
   }
