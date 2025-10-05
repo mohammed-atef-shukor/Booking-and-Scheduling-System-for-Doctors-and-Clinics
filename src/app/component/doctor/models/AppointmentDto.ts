@@ -4,6 +4,15 @@ export interface Appointment {
     start: string;  // time as HH:mm:ss
     end: string;    // time as HH:mm:ss
     patientInfo: PatientInfo;
+    isOverdue: boolean;
+}
+export interface PaginatedAppointmentsResponse {
+    hasNext: boolean,
+    hasPrevious: boolean
+    items: Appointment[]
+    page: number,
+    pageSize: number,
+    totalCount: number
 }
 export type AppointmentStatus = 'Upcoming' | 'Completed' | 'Canceled';
 
