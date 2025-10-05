@@ -132,8 +132,8 @@ mat-error {
 
 /* Sign Up Button */
 .signup-btn {
-    background: linear-gradient(90deg, #4fdbc4 0%, #6eba8b 100%);
-    color: #fff;
+    background: #3f51b5 !important;
+    color: #fff !important;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1.2px;
@@ -153,6 +153,7 @@ mat-error {
 .signup-btn:disabled {
     cursor: not-allowed;
     box-shadow: none;
+    background-color: #c4c7d9 !important;
 }
 
 .signup-btn span {
@@ -169,18 +170,7 @@ mat-error {
     margin-right: 8px;
 }
 
-/* Login Button */
-.login-btn {
-    background: transparent;
-    border: 2px solid #86dba5;
-    color: #6fca91;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    padding: 12px 0;
-    border-radius: 10px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
-}
+
 
 .login-btn:hover {
 

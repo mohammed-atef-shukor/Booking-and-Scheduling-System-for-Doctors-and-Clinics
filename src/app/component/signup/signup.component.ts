@@ -7,11 +7,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import { SignupService } from '../services/signup.services';
 import { SignUpRequestDto } from '../models/SignUpRequestDto';
 import { PasswordValidator } from '../validation/password.validator';
 import { AppRoutes } from '../../config/app-routes.enum';
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 
 interface SignupFormModel {
   email: string;

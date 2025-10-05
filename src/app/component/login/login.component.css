@@ -137,7 +137,7 @@ mat-error {
 /* Enhanced Button styles */
 .login-btn {
     position: relative;
-    background: linear-gradient(90deg, #28a745 0%, #34c759 100%);
+    background: #3f51b5;
     color: #fff;
     font-weight: 600;
     text-transform: uppercase;
@@ -150,18 +150,18 @@ mat-error {
 
 .login-btn:hover {
     transform: scale(1.03);
-    background: linear-gradient(90deg, #34c759 0%, #28a745 100%);
+    background: #3f51b5;
     box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
 }
 
 .login-btn:active {
     transform: scale(0.98);
-    background: linear-gradient(90deg, #218838 0%, #2cb44f 100%);
+    background: #3f51b5;
 }
 
 .login-btn:disabled {
     cursor: not-allowed;
-    background: #91ad97;
+    background: #b2b6cb;
     box-shadow: none;
 }
 
@@ -186,7 +186,7 @@ mat-error {
 
 .links .link {
     display: block;
-    color: #28a745;
+    color: #8d94ba;
     text-decoration: none;
     margin: 8px 0;
     font-size: 0.9rem;
@@ -195,7 +195,7 @@ mat-error {
 }
 
 .links .link:hover {
-    color: #218838;
+    color: #3f51b5;
     text-decoration: underline;
 
 }

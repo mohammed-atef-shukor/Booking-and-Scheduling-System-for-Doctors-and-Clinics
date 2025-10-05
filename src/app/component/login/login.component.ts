@@ -43,8 +43,8 @@ export class LoginComponent implements OnInit {
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({
-      email: ['mshukur@gmail.com', [Validators.required, Validators.email]],
-      password: ['secret12_12A', [Validators.required, PasswordValidator.strongPassword()]]
+      email: ['c1@c.com', [Validators.required, Validators.email]],
+      password: ['123aA!', [Validators.required, PasswordValidator.strongPassword()]]
     });
   }
 

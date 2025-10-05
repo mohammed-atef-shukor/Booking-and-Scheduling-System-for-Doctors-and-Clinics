@@ -93,7 +93,8 @@
       <!-- Submit Button -->
       <button mat-raised-button class="w-100 mb-3 signup-btn" type="submit" [disabled]="  isLoading">
         @if (isLoading) {
-        loading .......
+        <mat-spinner  diameter="20">loading</mat-spinner>
+
         }
         @if (!isLoading) {
           <span>Sign Up</span>
