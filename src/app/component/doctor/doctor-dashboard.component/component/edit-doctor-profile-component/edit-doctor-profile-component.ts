@@ -8,14 +8,15 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
-import { DoctorProfileService } from '../../services/doctor-profile.service';
-import { DoctorProfile } from '../../models/DoctorProfileDto';
 import { Router } from '@angular/router';
-import { AppRoutes } from '../../../../config/app-routes.enum';
-import { MediaService } from '../../../services/media.service';
+import { AppRoutes } from '../../../../../config/app-routes.enum';
+import { MediaService } from '../../../../services/media.service';
+import { DoctorProfile } from '../../../models/DoctorProfileDto';
+import { DoctorProfileService } from '../../../services/doctor-profile.service';
+
 
 @Component({
-  selector: 'app-doctor-profile',
+  selector: 'app-edit-doctor-profile',
   standalone: true,
   imports: [
     CommonModule,
@@ -24,14 +25,15 @@ import { MediaService } from '../../../services/media.service';
     MatInputModule,
     MatIconModule,
     MatButtonModule,
+    MatButtonModule,
     MatSelectModule,
     MatDatepickerModule,
     MatNativeDateModule
   ],
-  templateUrl: './doctor-profile.component.html',
-  styleUrls: ['./doctor-profile.component.css']
+  templateUrl: './edit-doctor-profile-component.html',
+  styleUrls: ['./edit-doctor-profile-component.css']
 })
-export class DoctorProfileComponent {
+export class EditDoctorProfileComponent {
   doctorForm: FormGroup;
   selectedFile: File | null = null;
   profileImagePreview: string | null = null;
@@ -91,7 +93,7 @@ export class DoctorProfileComponent {
 
         this.isLoading = false;
         this.message = 'Profile created successfully!';
-        this.router.navigate([AppRoutes.DOCTORAPPOINTMENTS])
+        this.router.navigate([AppRoutes.DOCRORASHBOARD])
       },
       error: (err) => {
         this.isLoading = false;

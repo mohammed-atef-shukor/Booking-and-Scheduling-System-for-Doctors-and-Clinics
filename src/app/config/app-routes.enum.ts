@@ -1,12 +1,14 @@
 export enum AppRoutes {
     LOGIN = 'login',
     SIGNUP = 'signup',
-    DASHBOARD = 'dashboard',
-    DOCTOR = 'doctor',
+    CLINCDASHBOARD = 'ClinicDashboard',
+    DOCRORASHBOARD = 'DoctorDashboard',
+    DOCTORS = 'doctors',
     DOCTORPROFILE = 'doctorProfile',
     PROFILE = 'profile',
     APPOINTMENTS = 'appointments',
     DOCTORAPPOINTMENTS = 'DoctorAppointments',
     SCHEDULES = 'schedules',
     SETTINGS = 'settings',
+    EDITDOCTORPROFILE = 'editDoctorProfile',
 }

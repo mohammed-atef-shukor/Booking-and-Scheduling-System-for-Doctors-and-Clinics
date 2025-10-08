@@ -1,7 +1,7 @@
 // clinic-profile.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, } from '@angular/common/http';
-import { catchError, Observable, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, Observable, throwError } from 'rxjs';
 import { BaseService } from '../../services/base.service';
 import { DoctorProfile } from '../models/DoctorProfileDto';
 
@@ -56,6 +56,16 @@ export class DoctorProfileService extends BaseService {
         }
         console.log(experienceYears);
         return this.http.patch<DoctorProfile>(this.ENDPOINTS.DoctorProfile, formData,);
+    }
+
+    private doctorProfile$ = new BehaviorSubject<DoctorProfile | null>(null);
+
+    setProfile(profile: DoctorProfile) {
+        this.doctorProfile$.next(profile);
+    }
+
+    getProfile(): Observable<DoctorProfile | null> {
+        return this.doctorProfile$.asObservable();
     }
 
 

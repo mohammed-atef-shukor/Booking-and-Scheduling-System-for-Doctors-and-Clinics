@@ -77,7 +77,7 @@ export class LoginComponent implements OnInit {
       },
       complete: () => {
         this.loginService.isAdmin$().subscribe(isAdmin => {
-          this.router.navigate([isAdmin ? AppRoutes.DASHBOARD : AppRoutes.DOCTORAPPOINTMENTS]);
+          this.router.navigate([isAdmin ? AppRoutes.CLINCDASHBOARD : AppRoutes.DOCRORASHBOARD]);
         });
 
       }

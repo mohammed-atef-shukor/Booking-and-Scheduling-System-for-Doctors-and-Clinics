@@ -1,0 +1,45 @@
+@if(loading) {
+  <div class="spinner-container"  >
+ 
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden" >Loading...</span>
+        </div>
+
+      </div>
+} @else {
+  <mat-sidenav-container class="dashboard-container">
+    <mat-sidenav mode="side" opened class="dashboard-sidenav">
+      <h3 #clinicTitle 
+          class="clinic-title"
+           matTooltipClass="clinic-tooltip">
+         Dr. {{ doctorProfile.name }} 
+      </h3>
+
+      <mat-nav-list>
+        <mat-list-item routerLink="DoctorAppointments" routerLinkActive="active">
+          <mat-icon matListIcon>event</mat-icon>
+          <span matLine>Appointments</span>
+        </mat-list-item>
+ 
+        <mat-list-item routerLink="doctorProfile" routerLinkActive="active">
+          <mat-icon matListIcon>person</mat-icon>
+          <span matLine>profile</span>
+        </mat-list-item>
+ 
+
+       <mat-list-item  (click)="authService.logout()"   routerLinkActive="active">
+          <mat-icon matListIcon>logout</mat-icon>
+          <span matLine>logout</span>
+        </mat-list-item>
+
+
+
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="dashboard-content">
+      <!-- Child components will render here -->
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+}
