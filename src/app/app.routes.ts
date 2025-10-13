@@ -29,7 +29,7 @@ export const routes: Routes = [
       { path: AppRoutes.DOCTORS, component: DoctorsSectionComponent },
       { path: AppRoutes.APPOINTMENTS, component: AppointmentsSectionComponent },
       { path: AppRoutes.SCHEDULES, component: SchedulesSectionComponent },
-      { path: AppRoutes.SETTINGS, component: SettingsSectionComponent },
+      { path: AppRoutes.SETTINGSOFPROFILE, component: SettingsSectionComponent },
     ]
   },
   {
