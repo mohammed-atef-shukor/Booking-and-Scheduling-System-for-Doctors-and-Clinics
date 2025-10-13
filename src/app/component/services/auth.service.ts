@@ -38,9 +38,19 @@ export class AuthService extends BaseService {
     }
 
 
-    logout(): void {
-        this.TokenKey = null;
-        this.router.navigate([AppRoutes.LOGIN]);
+
+    logout() {
+
+        this.http.post(this.ENDPOINTS.logout, {}).subscribe(
+            {
+                next: () => {
+                    this.TokenKey = null;
+                    this.router.navigate([AppRoutes.LOGIN]);
+                }
+            }
+        )
+
+
     }
 
     isAuthenticated(): boolean {

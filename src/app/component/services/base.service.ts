@@ -8,6 +8,7 @@ export class BaseService {
   protected readonly ENDPOINTS = {
     signUp: '/api/identity/registerClinicAdmin',
     logIn: '/api/identity/login',
+    logout: '/api/identity/logout',
     ClinicProfile: '/api/profile/clinic',
     DoctorProfile: '/api/profile/doctor',
     ClinicProfileImage: '/api/profile/clinic/profileimage',
