@@ -9,6 +9,6 @@ export enum AppRoutes {
     APPOINTMENTS = 'appointments',
     DOCTORAPPOINTMENTS = 'DoctorAppointments',
     SCHEDULES = 'schedules',
-    SETTINGSOFPROFILE = 'profile',
+    CLINICPROFILE = 'ClinicProfile',
     EDITDOCTORPROFILE = 'editDoctorProfile',
 }
