@@ -7,11 +7,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { AuthService } from '../services/auth.service';
 import { Router, RouterModule } from '@angular/router';
 import { LoginService } from '../services/login.service';
 import { PasswordValidator } from '../validation/password.validator';
 import { AppRoutes } from '../../config/app-routes.enum';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -38,6 +38,7 @@ export class LoginComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private loginService: LoginService,
+    private authService: AuthService,
     private router: Router,
   ) { }
 
@@ -65,6 +66,7 @@ export class LoginComponent implements OnInit {
       password: formValue.password,
     }).subscribe({
       next: (token) => {
+        console.log(token)
         this.isLoading = false;
         if (!token) {
           this.error = 'Login failed: No token returned';
@@ -76,9 +78,9 @@ export class LoginComponent implements OnInit {
         console.error('Login error:', err);
       },
       complete: () => {
-        this.loginService.isAdmin$().subscribe(isAdmin => {
-          this.router.navigate([isAdmin ? AppRoutes.CLINCDASHBOARD : AppRoutes.DOCRORASHBOARD]);
-        });
+
+        this.router.navigate([this.authService.isAdmin() ? AppRoutes.CLINCDASHBOARD : AppRoutes.DOCRORASHBOARD]);
+
 
       }
     });

@@ -1,6 +1,5 @@
 export interface AuthTokenDto {
     accessToken: string;
-    refreshToken: string;
-    tokenType: string;
-    expiresIn: number;
+    role: Role;
 }
+export type Role = "ClinicAdmin" | "Doctor";
