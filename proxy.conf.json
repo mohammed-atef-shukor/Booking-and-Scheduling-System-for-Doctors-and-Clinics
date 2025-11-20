@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "https://impose-replacement-breaking-control.trycloudflare.com",
+    "target": "https://goose-clear-stork.ngrok-free.app",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"

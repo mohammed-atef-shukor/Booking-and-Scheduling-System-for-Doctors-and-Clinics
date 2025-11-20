@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiBaseUrl: 'https://impose-replacement-breaking-control.trycloudflare.com' // dev API base
+  apiBaseUrl: 'https://goose-clear-stork.ngrok-free.app' // dev API base
 };

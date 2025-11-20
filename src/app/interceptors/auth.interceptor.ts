@@ -10,14 +10,21 @@ export class AuthInterceptor implements HttpInterceptor {
 
     intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         const token = this.authService.TokenKey?.accessToken;
+
+        // Always include the ngrok header
+        let headers: { [key: string]: string } = {
+            'ngrok-skip-browser-warning': 'true'
+        };
+
+        // Add Authorization header if token exists
         if (token) {
-            const cloned = req.clone({
-                setHeaders: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
-            return next.handle(cloned);
+            headers['Authorization'] = `Bearer ${token}`;
         }
-        return next.handle(req);
+
+        const cloned = req.clone({
+            setHeaders: headers
+        });
+
+        return next.handle(cloned);
     }
 }

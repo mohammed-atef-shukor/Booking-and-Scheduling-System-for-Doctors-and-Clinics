@@ -5,7 +5,6 @@ import { AppRoutes } from './config/app-routes.enum';
 import { ClinicDashboardComponent } from './component/clinic/clinic-dashboard/clinic-dashboard.component';
 import { ClinicProfileComponent } from './component/clinic/clinic-profile/clinic-profile.component';
 import { DoctorsSectionComponent } from './component/clinic/clinic-dashboard/component/doctors-section.component/doctors-section.component';
-import { AppointmentsSectionComponent } from './component/clinic/clinic-dashboard/component/appointments-section.component/appointments-section.component';
 import { SchedulesSectionComponent } from './component/clinic/clinic-dashboard/component/schedules-section.component/schedules-section.component';
 import { SettingsSectionComponent } from './component/clinic/clinic-dashboard/component/settings-section.component/settings-section.component';
 import { DoctorAppointmentsComponent } from './component/doctor/doctor-dashboard.component/component/doctor-appointments-component/doctor-appointments.component';
@@ -27,7 +26,6 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: AppRoutes.DOCTORS, pathMatch: 'full' },
       { path: AppRoutes.DOCTORS, component: DoctorsSectionComponent },
-      { path: AppRoutes.APPOINTMENTS, component: AppointmentsSectionComponent },
       { path: AppRoutes.SCHEDULES, component: SchedulesSectionComponent },
       { path: AppRoutes.CLINICPROFILE, component: SettingsSectionComponent },
     ]

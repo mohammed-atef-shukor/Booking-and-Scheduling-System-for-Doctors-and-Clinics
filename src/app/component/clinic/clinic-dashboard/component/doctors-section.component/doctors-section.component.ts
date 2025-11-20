@@ -30,43 +30,67 @@ import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
         <button mat-raised-button color="primary" (click)="openAddDoctorDialog()">+ Add Doctor</button>
       </div>
 
+      <!-- Loading Overlay (centered) -->
+      @if (loading) {
+        <div class="spinner-overlay" aria-live="polite">
+          <div class="spinner-border" role="status" aria-label="Loading"></div>
+        </div>
+      }
+
       <!-- Doctors list -->
-      <div class="doctor-grid">
-        <mat-card class="doctor-card" *ngFor="let doctor of doctors; trackBy: trackById">
-          <h5>{{ doctor.name || 'test' }}</h5>
-          <p class="text-muted">{{ doctor.bio }}</p>
+      @if (!loading && doctors.length > 0) {
+        <div class="doctor-grid">
+          @for (doctor of doctors; track doctor.id; let i = $index) {
+            <mat-card class="doctor-card">
+              <h5>{{ doctor.name || 'test' }}</h5>
+              <p class="text-muted">{{ doctor.bio }}</p>
 
-          <div class="rating">
-            <mat-icon color="warn">star</mat-icon>
-            <span>{{ doctor.rating }} / 5</span>
-            <span class="text-muted">({{ doctor.reviews }} reviews)</span>
-          </div>
+              <div class="rating">
+                <mat-icon color="warn">star</mat-icon>
+                <span>{{ doctor.rating }} / 5</span>
+                <span class="text-muted">({{ doctor.reviews }} reviews)</span>
+              </div>
 
-          <div class="doctor-stats">
-            <span><mat-icon>work</mat-icon> {{ doctor.experience }} yrs exp</span>
-            <span><mat-icon>group</mat-icon> {{ doctor.patientCount }} patients</span>
-          </div>
-        </mat-card>
-      </div>
+              <div class="doctor-stats">
+                <span><mat-icon>work</mat-icon> {{ doctor.experience }} yrs exp</span>
+                <span><mat-icon>group</mat-icon> {{ doctor.patientCount }} patients</span>
+              </div>
+            </mat-card>
+          }
+        </div>
+      }
+
+      <!-- No Results -->
+      @if (!loading && doctors.length === 0) {
+        <div class="no-results">
+          <p>No doctors found.</p>
+        </div>
+      }
 
       <!-- Pagination -->
-      <div class="pagination" *ngIf="totalItems > 0">
-        <button mat-raised-button (click)="previousPage()" [disabled]="!hasPrevious || loading" class="nav-button" aria-label="Previous page">Previous</button>
-        <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
-        <button mat-raised-button (click)="nextPage()" [disabled]="!hasNext || loading" class="nav-button" aria-label="Next page">Next</button>
-      </div>
+      @if (totalItems > 0) {
+        <div class="pagination">
+          <button
+            mat-raised-button
+            (click)="previousPage()"
+            [disabled]="!hasPrevious || loading"
+            class="nav-button"
+            aria-label="Previous page">
+            Previous
+          </button>
 
-      <!-- Spinner -->
-      <div class="spinner-container" *ngIf="loading">
-        <div class="spinner-border text-primary" role="status">
-          <span class="visually-hidden">Loading...</span>
+          <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+
+          <button
+            mat-raised-button
+            (click)="nextPage()"
+            [disabled]="!hasNext || loading"
+            class="nav-button"
+            aria-label="Next page">
+            Next
+          </button>
         </div>
-      </div>
-      
-      <!-- No Results -->
-      <div class="no-results" *ngIf="doctors.length === 0 && !loading">
-        <p>No doctors found.</p>
-      </div>
+      }
     </div>
   `,
   styles: [`
@@ -75,6 +99,7 @@ import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
       margin: 0 auto;
       padding: 20px;
       max-width: 960px;
+      position: relative;
     }
 
     .header-toolbar {
@@ -167,11 +192,16 @@ import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
       color: #1a3c34;
     }
 
-    .spinner-container {
+    /* Centered overlay spinner */
+    .spinner-overlay {
+      position: fixed;
+      inset: 0;
       display: flex;
-      justify-content: center;
       align-items: center;
-      margin: 20px 0;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(1px);
+      z-index: 1000;
     }
 
     .spinner-border {
@@ -188,17 +218,6 @@ import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
       100% { transform: rotate(360deg); }
     }
 
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      border: 0;
-    }
-
     .no-results {
       text-align: center;
       color: #6c757d;
@@ -210,7 +229,6 @@ import { DataOfDoctorResponse } from '../../../models/doctorsProfileDto';
       .container {
         padding: 1rem;
       }
-
       .pagination {
         flex-direction: column;
         gap: 0.75rem;
@@ -297,7 +315,5 @@ export class DoctorsSectionComponent implements OnInit {
     }
   }
 
-  trackById(index: number, doctor: DataOfDoctorResponse) {
-    return doctor.id ?? index;
-  }
+  trackById = (index: number, doctor: DataOfDoctorResponse) => doctor.id ?? index;
 }

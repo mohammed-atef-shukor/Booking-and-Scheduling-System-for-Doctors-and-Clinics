@@ -49,13 +49,27 @@ import { AppointmentService } from '../../../services/appointment.service';
                 >
                   <div class="flex justify-between">
                     <div>
-                      <p class="font-semibold text-gray-800">{{ appointment.patientInfo.name }} ({{ appointment.patientInfo.age }}Y, {{ appointment.patientInfo.gender | titlecase }})</p>
+                      <p class="font-semibold text-gray-800">
+                        {{ appointment.patientInfo.name }}
+                        ({{ appointment.patientInfo.age }}Y, {{ appointment.patientInfo.gender | titlecase }})
+                      </p>
                       <p class="text-sm text-gray-600">Time: {{ appointment.start }} - {{ appointment.end }}</p>
                       <p class="text-sm text-gray-600">Date: {{ appointment.date | date:'mediumDate' }}</p>
                     </div>
                   </div>
+
                   <div class="mt-4" *ngIf="selectedStatus === 'Upcoming'">
-                    <button mat-raised-button color="primary" (click)="completeAppointment(appointment.appointmentId)">Mark as Completed</button>
+                    <button
+                      mat-raised-button
+                      color="primary"
+                      (click)="completeAppointment(appointment.appointmentId)"
+                      [disabled]="!canMarkCompleted(appointment)"
+                    >
+                      Mark as Completed
+                    </button>
+                    <div class="text-xs text-gray-500 mt-2" *ngIf="!canMarkCompleted(appointment)">
+                      You can mark this after {{ appointment.end }} on {{ appointment.date | date:'mediumDate' }}.
+                    </div>
                   </div>
                 </mat-card>
               </div>
@@ -233,5 +247,48 @@ export class DoctorAppointmentsComponent implements OnInit {
       default:
         return 'primary';
     }
+  }
+
+  /** Disable the Complete button until the appointment's end time has passed */
+  canMarkCompleted(a: Appointment): boolean {
+    const endDt = this.getEndDateTime(a);
+    if (!endDt) return false; // fail-safe: if we can't parse, keep disabled
+    const now = new Date();
+    return now.getTime() >= endDt.getTime();
+  }
+
+  /** Build a Date for the appointment end (local time) from appointment.date + appointment.end */
+  private getEndDateTime(a: Appointment): Date | null {
+    if (!a?.date || !a?.end) return null;
+    // Normalize appointment.date into a Date (works for Date or ISO string)
+    const base = new Date(a.date as any);
+    if (isNaN(base.getTime())) return null;
+
+    const t = this.parseTime(a.end);
+    if (t == null) return null;
+
+    // Construct local Date at given hours/minutes
+    return new Date(
+      base.getFullYear(),
+      base.getMonth(),
+      base.getDate(),
+      t.hours,
+      t.minutes,
+      0,
+      0
+    );
+  }
+
+  /** Parse "HH:mm" (optionally "HH:mm:ss" or with extra spaces). Returns {hours, minutes} or null. */
+  private parseTime(timeStr: string): { hours: number; minutes: number } | null {
+    if (!timeStr) return null;
+    const cleaned = String(timeStr).trim();
+    // Accept "HH:mm", "H:mm", "HH:mm:ss"
+    const m = cleaned.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*$/);
+    if (!m) return null;
+    const hours = Number(m[1]);
+    const minutes = Number(m[2]);
+    if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+    return { hours, minutes };
   }
 }
